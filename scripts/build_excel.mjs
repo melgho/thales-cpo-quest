@@ -91,10 +91,22 @@ function mapPdfToCorpusAndQuestion(relPath, fileName) {
       qId: 's1'
     };
   }
-  if (f.includes('pimm') || f.includes('maturity model') || f.includes('thomson-csf') || f.includes('modele de maturite') || f.includes('modèle de maturité')) {
+  if (f.includes('thomson-csf')) {
     return {
-      corpus: 'Modèle PIMM© (5 niveaux × 8 KPA en 3 sous-matrices : Pratiques 60 %, Moyens 30 %, Parties Prenantes 10 %), règle éliminatoire min(KPA), BALANCED_PIMM (3C), EXTENDED_PIMM (panel), profils Frequent/Assertive/Insufficient Pupil.',
-      qId: 'd3'
+      corpus: 'Thomson-CSF (1998, 17 GF d’achats, 15 000 fournisseurs) : lancement de ThomPRICE V1.0 (7 Domaines Clés), PACT (aval 5 %), COMPACT (amont 12 %) et plan ACHATS 2000.',
+      qId: 'h3'
+    };
+  }
+  if (f.includes('2002-02-13') || f.includes('ecole de paris du management')) {
+    return {
+      corpus: 'REX Thales à l’École de Paris (2002) : sensibilité résultat (-2 % achats = +12 % résultat), sensibilité amont (20–30 % en Make-Team-Buy), programmes PACT (1990), COMPACT (1993), CET-P (1995) et ThalPRICE.',
+      qId: 'h2'
+    };
+  }
+  if (f.includes('pimm') || f.includes('maturity model') || f.includes('modele de maturite') || f.includes('modèle de maturité')) {
+    return {
+      corpus: 'Modèle PIMM© (5 niveaux × 8 KPA en 3 sous-matrices : Pratiques 60 %, Moyens 30 %, Parties Prenantes 10 %), règle éliminatoire min(KPA), constantes de temps (~2 ans/palier), profils Frequent/Assertive/Insufficient Pupil.',
+      qId: f.includes('2017') ? 'h3' : 'd3'
     };
   }
   if (f.includes('le nouveau srm') || f.includes('together')) {
@@ -171,8 +183,8 @@ function mapPdfToCorpusAndQuestion(relPath, fileName) {
   }
   if (p.includes('m3 de 5 rex')) {
     return {
-      corpus: 'Synthèse des 4 modèles unifiés (3C, PRIME, PIMM, Valeur économique), sensibilité résultat (-2 % achats = +12 % résultat), 30 % du coût en Make/Team/Buy, programmes Thales PACT/COMPACT/CET-P.',
-      qId: 's1'
+      corpus: 'Historiogramme des 3 vagues (B2P 1970 → B2S 1990 → B2I 2010), 5 REX → 4 modèles unifiés (3C, PRIME, PIMM, Valeur économique), programmes Thales PACT/COMPACT/CET-P.',
+      qId: 'h1'
     };
   }
   if (p.includes('m4 classe') || p.includes('m5 pilotage')) {
@@ -181,10 +193,10 @@ function mapPdfToCorpusAndQuestion(relPath, fileName) {
       qId: 'd3'
     };
   }
-  // M1, M2 (cadrage général, parcours CPO Thales Jean Potage)
+  // M1, M2 (cadrage général, parcours historique CPO Thales Jean Potage)
   return {
-    corpus: 'Cadrage du cours Jean Potage (ex-CPO Thales Group, 5 Md€ achats, 800 acheteurs, 80 BU) : vision globale de la transformation de la fonction Achats vers une Direction des Ressources Fournisseurs (DRF).',
-    qId: 'r3'
+    corpus: 'Parcours historique de Jean Potage (R&D Thales 1973–1995, CPO Groupe 1995–2005, 5 Md€ achats, 800 acheteurs) : évolution de la fonction Achats vers une Direction des Ressources Fournisseurs (DRF).',
+    qId: 'h1'
   };
 }
 
@@ -348,7 +360,7 @@ fs.writeFileSync(
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets>
     <sheet name="Supports PDF - Questions" sheetId="1" r:id="rId1"/>
-    <sheet name="Banque 12 Questions Jeu" sheetId="2" r:id="rId2"/>
+    <sheet name="Banque 15 Questions Jeu" sheetId="2" r:id="rId2"/>
   </sheets>
 </workbook>`
 );

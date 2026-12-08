@@ -232,9 +232,9 @@ function renderPacksPicker() {
     {
       id: 'full',
       icon: '🃏',
-      name: 'Full Pack (Les 4 thèmes mélangés)',
+      name: 'Full Pack (Les 5 thèmes mélangés)',
       color: '#F59E0B',
-      short: 'Combine Risques IRMM, Digital TDHA, SRM PRIME© & Co-Innovation Δ1.',
+      short: 'Combine Risques IRMM, Digital TDHA, SRM PRIME©, Co-Innovation Δ1 & Histoire des Achats.',
       isFull: true
     }
   ];
@@ -302,7 +302,7 @@ btnTableRoom.addEventListener('click', () => {
 });
 
 function buildRounds(packId, length) {
-  const allPackIds = ['risques', 'digital', 'srm', 'innovation'];
+  const allPackIds = ['risques', 'digital', 'srm', 'innovation', 'histoire'];
   let pool = [];
   if (packId !== 'full') {
     pool.push(...(PACK_SCENARIOS[packId] || []));

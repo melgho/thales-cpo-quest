@@ -61,6 +61,14 @@ export const GLOSSARY = {
   DRF: {
     title: 'DRF (Direction des Ressources Fournisseurs)',
     body: 'Stade ultime de "Business Partner" selon Jean Potage : passer de "Cost Killer" à chef d’orchestre des ressources externes.'
+  },
+  B2P: {
+    title: 'Les 3 vagues : "Buy to Produce" → "Buy to Sell" → "Buy to Innovate"',
+    body: 'Évolution historique décrite par Jean Potage : 1970–80 approvisionner pour produire (Δ3), 1990–2000 acheter pour vendre & gérer les risques (Δ2), 2010+ acheter pour innover (Δ1).'
+  },
+  PACT: {
+    title: 'Programmes PACT (1989) & COMPACT (1993) — Thomson-CSF / Thales',
+    body: 'PACT (achats aval par segments) a généré ~5 % de gains/an ; COMPACT (achats amont sur 1 000+ projets) a généré ~12 % de coûts évités dès la conception.'
   }
 };
 
@@ -236,6 +244,13 @@ export const PACKS = [
     name: 'Co-Innovation & Startups',
     color: '#EC4899',
     short: 'Cyber@STATION F, PI 11 pts et Gates TRL/SRL.'
+  },
+  {
+    id: 'histoire',
+    icon: '🏛️',
+    name: 'Histoire des Achats',
+    color: '#F59E0B',
+    short: 'Des Trente Glorieuses à Thomson-CSF, PACT/COMPACT & ThalPRICE.'
   }
 ];
 
@@ -955,6 +970,162 @@ export const PACK_SCENARIOS = {
           effects: { maturity: -2, netValue: -0.2, resilience: 2, srm: -3, comex: -3 },
           debrief: 'En Δ1 Croissance, le rôle des Achats n’est pas de refuser le risque, mais de le cadrer par des Gates.',
           recommendation: 'À améliorer : en SRM Δ1, encadrez le risque par des Gates TRL/SRL au lieu de renoncer à innover.'
+        }
+      ]
+    }
+  ],
+
+  histoire: [
+    {
+      id: 'h1',
+      pack: 'histoire',
+      zone: 'hub',
+      title: '1970 → 2020 : Les 3 vagues de l’Histoire des Achats',
+      context:
+        'Depuis les années 1970, la fonction Achats dans l’industrie (et chez Thales) est passée d’un simple service d’approvisionnement d’usine à un levier stratégique de compétitivité puis d’innovation.',
+      question:
+        'Selon l’historiogramme de Jean Potage ([[B2P|3 vagues]]), dans quel ordre historique la fonction Achats a-t-elle évolué ?',
+      choices: [
+        {
+          icon: '🏛️',
+          title: '"Buy to Produce" → "Buy to Sell" → "Buy to Innovate"',
+          explain: '1970–80 : produire (Appro/Δ3) → 1990–2000 : vendre & gérer les risques (Achats/Δ2) → 2010+ : co-innover (SRM/Δ1).',
+          cost: 2,
+          tag: 'Histoire PSM',
+          quality: 'good',
+          mood: 'happy',
+          moves: [{ agent: 'vigie', target: 'hub', bubble: '3 vagues maîtrisées !' }],
+          effects: { maturity: 8, netValue: 0.4, resilience: 5, srm: 7, comex: 6 },
+          debrief: 'Exact ! Chaque vague économique a ajouté une couche de valeur sans effacer la précédente : [[B2P|B2P → B2S → B2I]].',
+          recommendation: 'Maîtrisé : vous situez parfaitement les 3 vagues historiques des Achats (1970 → 2020+).'
+        },
+        {
+          icon: '⏳',
+          title: 'D’abord "Buy to Sell", puis "Buy to Produce"',
+          explain: 'Les entreprises auraient commencé par le marketing et les partenariats avant d’apprendre à approvisionner leurs usines.',
+          cost: 1,
+          tag: 'Inversé',
+          quality: 'medium',
+          mood: 'neutral',
+          moves: [{ agent: 'vigie', target: 'hub', bubble: 'Chronologie inversée' }],
+          effects: { maturity: 1, netValue: 0.0, resilience: 0, srm: 1, comex: 1 },
+          debrief: 'Presque ! Historiquement, la pénurie d’après-guerre et les Trente Glorieuses ont d’abord imposé "Buy to Produce" (approvisionner).',
+          recommendation: 'À revoir (M5 & M6) : retenez l’ordre chronologique B2P (1970) → B2S (1990) → B2I (2010).'
+        },
+        {
+          icon: '📉',
+          title: 'La mission n’a jamais changé : baisser les prix',
+          explain: 'Depuis 1970, les Achats serviraient uniquement à presser les tarifs fournisseurs sans jamais participer à la R&D.',
+          cost: 0,
+          tag: 'Fixiste',
+          quality: 'bad',
+          mood: 'alert',
+          moves: [{ agent: 'perf', target: 'hub', bubble: 'Vision 1970 !' }],
+          effects: { maturity: -4, netValue: -0.2, resilience: -4, srm: -6, comex: -5 },
+          debrief: 'Erreur historique ! Réduire les Achats au prix reste bloqué dans les années 1980 et mène au scénario "Cost Killer".',
+          recommendation: 'Point à revoir (M3 & M5) : les Achats ont évolué d’Approvisionnement (Δ3) vers Confiance (Δ2) et Co-Innovation (Δ1).'
+        }
+      ]
+    },
+    {
+      id: 'h2',
+      pack: 'histoire',
+      zone: 'defense',
+      title: '1989–2000 : Thomson-CSF, PACT & COMPACT',
+      context:
+        'Avant de devenir Thales en 2000, le groupe s’appelait Thomson-CSF (17 milliards de francs d’achats, 15 000 fournisseurs). Deux programmes historiques y ont été mesurés sur 10 ans : PACT (aval) et COMPACT (amont).',
+      question:
+        'Pourquoi le programme amont [[PACT|COMPACT]] (12 % de coûts évités) a-t-il surperformé [[PACT|PACT]] (5 % de gains aval) ?',
+      choices: [
+        {
+          icon: '📐',
+          title: '20 à 30 % du coût se joue dès la conception & "Make-Team-Buy"',
+          explain: 'Intervenir tôt avec les ingénieurs sur les spécifications et le choix Faire / Coopérer / Acheter évite des coûts irréversibles.',
+          cost: 3,
+          tag: 'Leçon Thales',
+          quality: 'good',
+          mood: 'happy',
+          moves: [{ agent: 'categories', target: 'defense', bubble: 'COMPACT +12 % !' }],
+          effects: { maturity: 9, netValue: 0.8, resilience: 6, srm: 8, comex: 7 },
+          debrief: 'Exact ! Une fois le cahier des charges figé, la négociation aval (PACT) ne capte que 5 %, contre 12 % à 30 % en amont ([[PACT|COMPACT]]).',
+          recommendation: 'Maîtrisé : vous avez retenu la loi historique Thales (sensibilité à l’amont PACT 5 % vs COMPACT 12 %).'
+        },
+        {
+          icon: '🤝',
+          title: 'Grâce à la seule massification des commandes de bureau',
+          explain: 'Regrouper les achats de fournitures administratives expliquerait l’essentiel des 12 % de coûts évités sur les projets.',
+          cost: 1,
+          tag: 'Partiel',
+          quality: 'medium',
+          mood: 'neutral',
+          moves: [{ agent: 'perf', target: 'hub', bubble: 'Effet partiel' }],
+          effects: { maturity: 2, netValue: 0.2, resilience: 1, srm: 2, comex: 2 },
+          debrief: 'La massification (CET-P) aide surtout en aval (PACT ~5 %), mais le saut à 12 % vient bien des Ingénieurs Achats Amont (COMPACT).',
+          recommendation: 'À nuancer (École de Paris 2002) : distinguez la massification aval (PACT) de l’ingénierie achats amont (COMPACT).'
+        },
+        {
+          icon: '🔨',
+          title: 'En imposant des baisses de prix rétroactives après signature',
+          explain: 'Renégocier par la force des contrats déjà signés aurait permis d’économiser 12 % chaque année.',
+          cost: 0,
+          tag: 'Abusif',
+          quality: 'bad',
+          mood: 'alert',
+          moves: [{ agent: 'esg', target: 'suppliers', bubble: 'Illégal !' }],
+          effects: { maturity: -5, netValue: -0.3, resilience: -6, srm: -10, comex: -6 },
+          debrief: 'Non seulement c’est faux historiquement, mais c’est une infraction aux [[36MP|36 mauvaises pratiques]] !',
+          recommendation: 'Point à revoir (École de Paris 2002 & M3) : COMPACT crée de la valeur par la conception amont, jamais par la contrainte rétroactive.'
+        }
+      ]
+    },
+    {
+      id: 'h3',
+      pack: 'histoire',
+      zone: 'hub',
+      title: '1998–2005 : L’épopée ThomPRICE & ThalPRICE',
+      context:
+        'De 2000 à 2005, Thales a audité toutes ses 30 Business Units dans le monde (800 acheteurs) avec le modèle ThalPRICE (ancêtre de PIMM©) : il a fallu 4 ans pour amener 100 % des BU au niveau 2.',
+      question:
+        'Quelle leçon historique majeure de [[PIMM|ThalPRICE / PIMM©]] guide encore les CPO aujourd’hui ?',
+      choices: [
+        {
+          icon: '🧭',
+          title: 'Il faut ~2 ans par palier et des audits neutres contre la régression',
+          explain: 'La montée en maturité est progressive (courbe logarithmique) et une BU qui s’arrête régresse rapidement sans suivi.',
+          cost: 3,
+          tag: 'Maturité',
+          quality: 'good',
+          mood: 'happy',
+          moves: [{ agent: 'vigie', target: 'hub', bubble: 'Cap 2 ans/palier !' }],
+          effects: { maturity: 9, netValue: 0.5, resilience: 7, srm: 7, comex: 8 },
+          debrief: 'Parfait ! L’expérience Thales (2000–2005) prouve qu’il faut ~18 à 36 mois par niveau et des évaluateurs dédiés.',
+          recommendation: 'Maîtrisé : vous connaissez les constantes de temps et le risque de régression issus du REX ThalPRICE.'
+        },
+        {
+          icon: '📋',
+          title: 'L’auto-évaluation annuelle suffit sans auditeur externe',
+          explain: 'Demander aux équipes de se noter elles-mêmes chaque année donne toujours un diagnostic parfaitement objectif.',
+          cost: 1,
+          tag: 'Biaisé',
+          quality: 'medium',
+          mood: 'neutral',
+          moves: [{ agent: 'vigie', target: 'hub', bubble: 'Biais d’auto-éval !' }],
+          effects: { maturity: 1, netValue: 0.0, resilience: -1, srm: 1, comex: 1 },
+          debrief: 'Attention aux biais d’auto-évaluation ! Thales a déployé des évaluateurs neutres et dédiés pendant 5 ans.',
+          recommendation: 'À retenir (M5 PIMM) : des évaluateurs neutres évitent de surestimer sa maturité.'
+        },
+        {
+          icon: '🚀',
+          title: 'Acheter un ERP fait passer du niveau 1 au niveau 5 en 3 mois',
+          explain: 'Un outil informatique moderne remplace l’apprentissage organisationnel et la formation des équipes.',
+          cost: 0,
+          tag: 'Illusion',
+          quality: 'bad',
+          mood: 'alert',
+          moves: [{ agent: 'p2p', target: 'cyber', bubble: 'Mythe digital !' }],
+          effects: { maturity: -5, netValue: -0.4, resilience: -5, srm: -4, comex: -6 },
+          debrief: 'Mythe classique ! Comme le rappelle Jean Potage : « Digitaliser les achats n’améliore pas de facto la maturité achats. »',
+          recommendation: 'Point à revoir (M5 & M6) : la maturité se construit sur ~2 ans par palier en alignant Pratiques, Moyens et Hommes.'
         }
       ]
     }
