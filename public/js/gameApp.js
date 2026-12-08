@@ -84,7 +84,6 @@ const finalProfileTitle = document.getElementById('final-profile-title');
 const finalProfileDesc = document.getElementById('final-profile-desc');
 const recoGoodList = document.getElementById('reco-good-list');
 const recoImproveList = document.getElementById('reco-improve-list');
-const btnDownloadReport = document.getElementById('btn-download-report');
 const btnPlayAgain = document.getElementById('btn-play-again');
 
 const leaderboardList = document.getElementById('leaderboard-list');
@@ -1051,35 +1050,6 @@ function renderFinal() {
       : `<li>Sans faute ! Tente maintenant le Full Pack en Difficulté 🔴 Difficile !</li>`;
 }
 
-function downloadReport() {
-  const me = state.players.find((p) => p.id === state.playerId);
-  const leader = getLeader();
-  const goods = state.history.filter((h) => h.quality === 'good');
-  const improves = state.history.filter((h) => h.quality !== 'good');
-
-  const lines = [
-    `# Bilan THALES CPO QUEST — ${state.playerName}`,
-    ``,
-    `- **Points** : **${me?.points || 0} pts** (Leader : ${leader.name}, ${leader.points} pts)`,
-    `- **Config** : ${state.packName} · ${state.difficulty.label} · ${state.players.length} joueurs · ${state.rounds.length} tours`,
-    `- **PIMM©** : ${state.maturity} % · **IRMM** : ${state.resilience}/100 · **SRM** : ${state.srm}/100`,
-    ``,
-    `## ✅ Points forts`,
-    ...(goods.length ? goods.map((g) => `- **${g.situation}** : ${g.recommendation}`) : ['- À construire.']),
-    ``,
-    `## 🎯 Recommandations`,
-    ...(improves.length ? improves.map((im) => `- **${im.situation}** : ${im.recommendation}`) : ['- Sans faute !'])
-  ];
-
-  const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `Bilan_CPO_${state.playerName.replace(/\s+/g, '_')}.md`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 btnStartGame.addEventListener('click', startGame);
 btnCheck.addEventListener('click', () => checkMyTurn(false));
 btnPauseTimer.addEventListener('click', togglePauseTimer);
@@ -1131,6 +1101,5 @@ const backToMenu = () => {
 };
 btnMenu.addEventListener('click', backToMenu);
 btnPlayAgain.addEventListener('click', backToMenu);
-btnDownloadReport.addEventListener('click', downloadReport);
 
 renderPacksPicker();
