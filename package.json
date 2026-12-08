@@ -1,0 +1,11 @@
+{
+  "name": "thales-procurement-simulation",
+  "version": "1.0.0",
+  "description": "Simulation multi-agents de la maturité et de la performance de la Direction des Achats de Thales Group — dirigée par Jean Potage, CPO.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "Jean Potage — Chief Procurement Officer, Thales Group",
+  "license": "MIT"
+}

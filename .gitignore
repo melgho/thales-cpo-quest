@@ -1,0 +1,18 @@
+# Ne jamais publier les documents privés / PDFs sur GitHub
+documentation/
+
+# Fichiers du Lab non nécessaires pour l'hébergement "jeu uniquement"
+public/index.html
+public/styles.css
+public/js/agents.js
+public/js/app.js
+public/js/radarChart.js
+public/js/simulation.js
+public/js/worldCanvas.js
+public/js/gameCanvas.js
+
+# Système & Node
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
