@@ -39,17 +39,31 @@
       </div>
 
       <div id="room-code-wrap" class="setup-field hidden">
-        <label for="room-code-input">Nom de la salle</label>
-        <div class="room-input-row">
-          <input id="room-code-input" type="text" maxlength="24" placeholder="Ex : Amphi-Achats-M2" value="THALES-01" />
-          <button id="btn-gen-code" class="btn btn-outline" type="button" title="Générer un nom de salle">🎲 Aléatoire</button>
+        <div class="room-action-toggle">
+          <button id="btn-room-create" type="button" class="pill-opt active">➕ Créer une salle</button>
+          <button id="btn-room-join" type="button" class="pill-opt">🔑 Rejoindre une salle</button>
         </div>
-        <div class="setup-qr-row">
+        <div class="setup-row" style="margin-top:8px;">
+          <div>
+            <label for="room-name-input">Nom de la salle</label>
+            <input id="room-name-input" type="text" maxlength="28" placeholder="Ex : Amphi-Achats-M2" value="Table Thales" />
+          </div>
+          <div>
+            <label for="room-code-input">Code de la salle</label>
+            <div class="room-input-row">
+              <input id="room-code-input" type="text" maxlength="16" placeholder="Ex : 4829" value="4829" />
+              <button id="btn-gen-code" class="btn btn-outline" type="button" title="Générer un nouveau code">🎲</button>
+            </div>
+          </div>
+        </div>
+        <div id="setup-qr-wrap" class="setup-qr-row">
           <img id="setup-qr-img" class="qr-img qr-sm" alt="QR Code pour rejoindre la salle" />
           <div id="lan-share-box" class="lan-share">🌐 Chargement du lien…</div>
         </div>
       </div>
 
+      <!-- Paramètres hôte (masqués quand un étudiant rejoint une salle existante) -->
+      <div id="host-config-wrap">
       <!-- Nombre de joueurs + Longueur + Difficulté des questions -->
       <div class="setup-row-3">
         <div class="setup-field">
@@ -82,10 +96,11 @@
         </div>
       </div>
 
-      <!-- Choix direct : 1 des 4 Packs OU Full Pack -->
+      <!-- Choix direct : 1 des 5 Packs OU Full Pack -->
       <div class="setup-field">
         <label>Choix du Pack (1 thème ou Full Pack)</label>
         <div id="packs-picker" class="packs-grid"></div>
+      </div>
       </div>
 
       <div class="setup-actions">
@@ -157,8 +172,10 @@
                 </div>
                 <div class="lobby-info-col">
                   <div class="lobby-code-row">
-                    <span>Nom de la salle :</span>
-                    <strong id="lobby-code" class="lobby-code-pill">THALES-01</strong>
+                    <span>Salle :</span>
+                    <strong id="lobby-room-name" class="lobby-name-pill">Table Thales</strong>
+                    <span>Code :</span>
+                    <strong id="lobby-code" class="lobby-code-pill">4829</strong>
                   </div>
                   <p id="lobby-remaining" class="lobby-remaining">1 / 4 joueur assis · 3 places restantes</p>
                   <div class="lobby-actions">

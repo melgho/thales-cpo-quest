@@ -23,10 +23,15 @@ const playerNameInput = document.getElementById('player-name-input');
 const btnTableVirtual = document.getElementById('btn-table-virtual');
 const btnTableRoom = document.getElementById('btn-table-room');
 const roomCodeWrap = document.getElementById('room-code-wrap');
+const btnRoomCreate = document.getElementById('btn-room-create');
+const btnRoomJoin = document.getElementById('btn-room-join');
+const roomNameInput = document.getElementById('room-name-input');
 const roomCodeInput = document.getElementById('room-code-input');
 const btnGenCode = document.getElementById('btn-gen-code');
+const setupQrWrap = document.getElementById('setup-qr-wrap');
 const setupQrImg = document.getElementById('setup-qr-img');
 const lanShareBox = document.getElementById('lan-share-box');
+const hostConfigWrap = document.getElementById('host-config-wrap');
 const packsPicker = document.getElementById('packs-picker');
 const btnStartGame = document.getElementById('btn-start-game');
 
@@ -40,6 +45,7 @@ const btnMenu = document.getElementById('btn-menu');
 
 const lobbyBox = document.getElementById('lobby-box');
 const lobbyQrImg = document.getElementById('lobby-qr-img');
+const lobbyRoomNameEl = document.getElementById('lobby-room-name');
 const lobbyCodeEl = document.getElementById('lobby-code');
 const lobbyRemainingEl = document.getElementById('lobby-remaining');
 const btnCopyInvite = document.getElementById('btn-copy-invite');
@@ -106,6 +112,7 @@ let selectedDifficulty = 'easy'; // 'easy' | 'medium' | 'hard'
 let selectedLength = 3;
 let selectedPlayerCount = 4; // 2..6
 let selectedTable = 'virtual';
+let roomAction = 'create'; // 'create' | 'join'
 const TURN_SECONDS = 30;
 let pollTimer = null;
 let countdownTimer = null;
@@ -191,20 +198,20 @@ function flyCardFromDealer(targetEl, tilt = 0) {
 const PUBLIC_GAME_URL = 'https://thales-cpo-quest.onrender.com';
 
 function generateRoomCode() {
-  const num = Math.floor(1000 + Math.random() * 9000);
-  return `THALES-${num}`;
+  return String(Math.floor(1000 + Math.random() * 9000));
 }
 
-function getInviteLink(code) {
-  return `${PUBLIC_GAME_URL}/?room=${encodeURIComponent(code)}`;
+function getInviteLink(code, roomName = '') {
+  const nameParam = roomName ? `&name=${encodeURIComponent(roomName)}` : '';
+  return `${PUBLIC_GAME_URL}/?room=${encodeURIComponent(code)}${nameParam}`;
 }
 
 function getQrUrl(targetUrl, size = 160) {
   return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=6&data=${encodeURIComponent(targetUrl)}`;
 }
 
-async function copyInviteLink(code, btnEl) {
-  const link = getInviteLink(code);
+async function copyInviteLink(code, btnEl, roomName = '') {
+  const link = getInviteLink(code, roomName);
   try {
     await navigator.clipboard.writeText(link);
     if (btnEl) {
@@ -219,10 +226,23 @@ async function copyInviteLink(code, btnEl) {
 
 // Affiche le QR Code scannable pointant toujours vers l'adresse en ligne Render
 function loadLanShareInfo() {
-  const code = (roomCodeInput.value || 'THALES-01').trim().toUpperCase();
-  const link = getInviteLink(code);
+  const code = (roomCodeInput.value || '4829').trim().toUpperCase();
+  const rName = (roomNameInput.value || 'Table Thales').trim();
+  const link = getInviteLink(code, rName);
   if (setupQrImg) setupQrImg.src = getQrUrl(link, 120);
   lanShareBox.innerHTML = `📱 Scannez le QR Code ou ouvrez : <code>${link}</code>`;
+}
+
+function setRoomAction(action) {
+  roomAction = action;
+  btnRoomCreate.classList.toggle('active', action === 'create');
+  btnRoomJoin.classList.toggle('active', action === 'join');
+  btnGenCode.classList.toggle('hidden', action === 'join');
+  setupQrWrap.classList.toggle('hidden', action === 'join');
+  hostConfigWrap.classList.toggle('hidden', selectedTable === 'room' && action === 'join');
+  btnStartGame.textContent =
+    selectedTable === 'room' && action === 'join' ? '🔑 Rejoindre la salle' : '🃏 S’asseoir à la table';
+  if (action === 'create') loadLanShareInfo();
 }
 
 // Setup UI : 4 Packs + Full Pack en un seul sélecteur direct
@@ -285,6 +305,8 @@ btnTableVirtual.addEventListener('click', () => {
   btnTableVirtual.classList.add('active');
   btnTableRoom.classList.remove('active');
   roomCodeWrap.classList.add('hidden');
+  hostConfigWrap.classList.remove('hidden');
+  btnStartGame.textContent = '🃏 S’asseoir à la table';
 });
 
 btnGenCode.addEventListener('click', () => {
@@ -292,13 +314,16 @@ btnGenCode.addEventListener('click', () => {
   loadLanShareInfo();
 });
 roomCodeInput.addEventListener('input', loadLanShareInfo);
+roomNameInput.addEventListener('input', loadLanShareInfo);
+btnRoomCreate.addEventListener('click', () => setRoomAction('create'));
+btnRoomJoin.addEventListener('click', () => setRoomAction('join'));
 
 btnTableRoom.addEventListener('click', () => {
   selectedTable = 'room';
   btnTableRoom.classList.add('active');
   btnTableVirtual.classList.remove('active');
   roomCodeWrap.classList.remove('hidden');
-  loadLanShareInfo();
+  setRoomAction(roomAction);
 });
 
 function buildRounds(packId, length) {
@@ -343,7 +368,8 @@ async function startGame() {
   const playerName = (playerNameInput.value || '').trim() || 'CPO Étudiant';
   const diff = DIFFICULTY_PROFILES[selectedDifficulty] || DIFFICULTY_PROFILES.easy;
   const length = selectedLength;
-  let roomCode = (roomCodeInput.value || 'THALES-01').trim().toUpperCase();
+  let roomCode = (roomCodeInput.value || '4829').trim().toUpperCase();
+  let roomName = (roomNameInput.value || `Salle ${roomCode}`).trim();
   let playerId = `me-${Date.now()}`;
   let players = [];
 
@@ -355,6 +381,8 @@ async function startGame() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           roomCode,
+          roomName,
+          isCreator: roomAction === 'create',
           playerName,
           packId: selectedPackId,
           difficulty: selectedDifficulty,
@@ -367,6 +395,7 @@ async function startGame() {
         playerId = data.playerId;
         roomData = data.room;
         roomCode = roomData.code;
+        roomName = roomData.roomName || roomName;
         players = roomData.players.slice(0, roomData.maxPlayers).map((p) => ({ ...p, points: p.score || 0 }));
       }
     } catch {
@@ -405,6 +434,7 @@ async function startGame() {
     playerName,
     tableType: selectedTable,
     roomCode,
+    roomName,
     maxPlayers: effectiveMaxPlayers,
     packId: effectivePackId,
     difficulty: effectiveDiff,
@@ -435,7 +465,7 @@ async function startGame() {
   hudDiffTag.textContent = effectiveDiff.label;
 
   if (selectedTable === 'room') {
-    hudRoomBadge.textContent = `🔑 Salle : ${roomCode}`;
+    hudRoomBadge.textContent = `🔑 ${roomName} · Code ${roomCode}`;
     hudRoomBadge.classList.remove('hidden');
     startRoomPolling();
   } else {
@@ -459,16 +489,17 @@ function renderLobby() {
 
   const seated = state.players.length;
   const remaining = Math.max(0, state.maxPlayers - seated);
+  lobbyRoomNameEl.textContent = state.roomName;
   lobbyCodeEl.textContent = state.roomCode;
   if (lobbyQrImg) {
-    const qrSrc = getQrUrl(getInviteLink(state.roomCode), 180);
+    const qrSrc = getQrUrl(getInviteLink(state.roomCode, state.roomName), 180);
     if (lobbyQrImg.dataset.qrSrc !== qrSrc) {
       lobbyQrImg.dataset.qrSrc = qrSrc;
       lobbyQrImg.src = qrSrc;
     }
   }
   lobbyRemainingEl.textContent = `${seated} / ${state.maxPlayers} joueur${seated > 1 ? 's' : ''} assis · ${remaining} place${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}`;
-  masterSpeech.textContent = `Salle « ${state.roomCode} » ouverte ! Scannez le QR Code — il reste ${remaining} place${remaining > 1 ? 's' : ''}.`;
+  masterSpeech.textContent = `Salle « ${state.roomName} » (Code ${state.roomCode}) ouverte ! Scannez le QR Code — ${remaining} place${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}.`;
 
   renderSeatsAndDrops();
   renderLeaderboardAndHUD();
@@ -1053,8 +1084,8 @@ function renderFinal() {
 btnStartGame.addEventListener('click', startGame);
 btnCheck.addEventListener('click', () => checkMyTurn(false));
 btnPauseTimer.addEventListener('click', togglePauseTimer);
-hudRoomBadge.addEventListener('click', () => state && copyInviteLink(state.roomCode, hudRoomBadge));
-btnCopyInvite.addEventListener('click', () => state && copyInviteLink(state.roomCode, btnCopyInvite));
+hudRoomBadge.addEventListener('click', () => state && copyInviteLink(state.roomCode, hudRoomBadge, state.roomName));
+btnCopyInvite.addEventListener('click', () => state && copyInviteLink(state.roomCode, btnCopyInvite, state.roomName));
 btnForceStart.addEventListener('click', async () => {
   if (!state || state.tableType !== 'room') return;
   try {
@@ -1070,10 +1101,14 @@ btnForceStart.addEventListener('click', async () => {
   startRound();
 });
 
-// Pré-remplit le code de salle si ouvert via un lien d'invitation (?room=THALES-1234)
-const urlRoom = new URLSearchParams(location.search).get('room');
+// Pré-remplit Nom + Code de salle si ouvert via un lien/QR Code d'invitation (?room=4829&name=Amphi)
+const params = new URLSearchParams(location.search);
+const urlRoom = params.get('room');
+const urlName = params.get('name');
 if (urlRoom) {
   roomCodeInput.value = urlRoom.trim().toUpperCase().slice(0, 16);
+  if (urlName) roomNameInput.value = urlName.trim().slice(0, 28);
+  roomAction = 'join';
   btnTableRoom.click();
 } else {
   roomCodeInput.value = generateRoomCode();

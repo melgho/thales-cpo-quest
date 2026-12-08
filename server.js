@@ -59,10 +59,11 @@ function sendJson(res, status, data) {
 }
 
 function getOrCreateRoom(roomCode, config = {}) {
-  const code = String(roomCode || 'THALES-01').trim().toUpperCase().slice(0, 16) || 'THALES-01';
+  const code = String(roomCode || '4829').trim().toUpperCase().slice(0, 16) || '4829';
   if (!rooms.has(code)) {
     rooms.set(code, {
       code,
+      roomName: String(config.roomName || `Salle ${code}`).trim().slice(0, 32) || `Salle ${code}`,
       packId: config.packId || 'risques',
       difficulty: config.difficulty || 'easy',
       length: Number(config.length) || 3,
@@ -73,6 +74,8 @@ function getOrCreateRoom(roomCode, config = {}) {
       submissions: {},
       readyNext: {}
     });
+  } else if (config.roomName && config.isCreator) {
+    rooms.get(code).roomName = String(config.roomName).trim().slice(0, 32);
   }
   return rooms.get(code);
 }
@@ -95,6 +98,7 @@ function serializeRoom(room) {
   const remainingSeats = Math.max(0, room.maxPlayers - playersList.length);
   return {
     code: room.code,
+    roomName: room.roomName,
     packId: room.packId,
     difficulty: room.difficulty,
     length: room.length,
