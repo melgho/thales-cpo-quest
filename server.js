@@ -67,6 +67,7 @@ function getOrCreateRoom(roomCode, config = {}) {
       difficulty: config.difficulty || 'easy',
       length: Number(config.length) || 3,
       maxPlayers: Number(config.maxPlayers) || 4,
+      started: false,
       roundIndex: 0,
       players: {},
       submissions: {},
@@ -91,12 +92,15 @@ function serializeRoom(room) {
   const subs = room.submissions[roundKey] || {};
   const ready = room.readyNext[roundKey] || {};
   const allPlayed = playersList.length > 0 && playersList.every((p) => Boolean(subs[p.id]));
+  const remainingSeats = Math.max(0, room.maxPlayers - playersList.length);
   return {
     code: room.code,
     packId: room.packId,
     difficulty: room.difficulty,
     length: room.length,
     maxPlayers: room.maxPlayers,
+    remainingSeats,
+    started: room.started,
     roundIndex: room.roundIndex,
     players: playersList,
     submissions: subs,
@@ -125,7 +129,17 @@ async function handleApi(req, res, urlPath) {
       score: 0,
       lastSeen: Date.now()
     };
+    if (Object.keys(room.players).length >= room.maxPlayers) {
+      room.started = true;
+    }
     return sendJson(res, 200, { ok: true, playerId, room: serializeRoom(room) });
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/room/start') {
+    const body = await readJsonBody(req);
+    const room = getOrCreateRoom(body.roomCode);
+    room.started = true;
+    return sendJson(res, 200, { ok: true, room: serializeRoom(room) });
   }
 
   if (req.method === 'POST' && urlPath === '/api/room/play') {

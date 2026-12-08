@@ -40,8 +40,11 @@
 
       <div id="room-code-wrap" class="setup-field hidden">
         <label for="room-code-input">Code de la salle</label>
-        <input id="room-code-input" type="text" maxlength="16" value="THALES-01" />
-        <div id="lan-share-box" class="lan-share">🌐 Chargement du lien réseau local…</div>
+        <div class="room-input-row">
+          <input id="room-code-input" type="text" maxlength="16" value="THALES-01" />
+          <button id="btn-gen-code" class="btn btn-outline" type="button" title="Générer un nouveau code">🎲 Nouveau</button>
+        </div>
+        <div id="lan-share-box" class="lan-share">🌐 Chargement du lien…</div>
       </div>
 
       <!-- Nombre de joueurs + Longueur + Difficulté des questions -->
@@ -93,6 +96,7 @@
     <header class="game-topbar">
       <div class="brand">
         <span class="brand-mark">THALES</span>
+        <button id="hud-room-badge" class="room-pill hidden" type="button" title="Cliquer pour copier le lien d'invitation">🔑 Salle : —</button>
         <span id="hud-leader" class="leader-pill">🏆 Leader : —</span>
         <span id="hud-diff-tag" class="diff-pill">🟢 Facile</span>
       </div>
@@ -139,6 +143,20 @@
 
             <!-- Cartes posées sur le tapis (à l'envers puis retournées) -->
             <div id="table-drops" class="table-drops"></div>
+
+            <!-- Lobby d'attente des autres joueurs en Salle Réelle -->
+            <div id="lobby-box" class="lobby-box hidden">
+              <div class="lobby-title">🪑 En attente des joueurs à la table</div>
+              <div class="lobby-code-row">
+                <span>Code de salle :</span>
+                <strong id="lobby-code" class="lobby-code-pill">THALES-01</strong>
+                <button id="btn-copy-invite" class="btn btn-outline" type="button">📋 Copier le lien</button>
+              </div>
+              <p id="lobby-remaining" class="lobby-remaining">1 / 4 joueurs assis · 3 places restantes</p>
+              <div class="lobby-actions">
+                <button id="btn-force-start" class="btn btn-primary" type="button">▶ Lancer la partie maintenant</button>
+              </div>
+            </div>
 
             <!-- Situation & Question au centre du tapis -->
             <div id="situation-box" class="situation-box">

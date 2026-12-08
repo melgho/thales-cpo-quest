@@ -24,16 +24,24 @@ const btnTableVirtual = document.getElementById('btn-table-virtual');
 const btnTableRoom = document.getElementById('btn-table-room');
 const roomCodeWrap = document.getElementById('room-code-wrap');
 const roomCodeInput = document.getElementById('room-code-input');
+const btnGenCode = document.getElementById('btn-gen-code');
 const lanShareBox = document.getElementById('lan-share-box');
 const packsPicker = document.getElementById('packs-picker');
 const btnStartGame = document.getElementById('btn-start-game');
 
+const hudRoomBadge = document.getElementById('hud-room-badge');
 const hudLeader = document.getElementById('hud-leader');
 const hudDiffTag = document.getElementById('hud-diff-tag');
 const hudTurn = document.getElementById('hud-turn');
 const hudBudget = document.getElementById('hud-budget');
 const btnPauseTimer = document.getElementById('btn-pause-timer');
 const btnMenu = document.getElementById('btn-menu');
+
+const lobbyBox = document.getElementById('lobby-box');
+const lobbyCodeEl = document.getElementById('lobby-code');
+const lobbyRemainingEl = document.getElementById('lobby-remaining');
+const btnCopyInvite = document.getElementById('btn-copy-invite');
+const btnForceStart = document.getElementById('btn-force-start');
 
 const dealerPortraitEl = document.getElementById('dealer-portrait');
 const myPortraitRingEl = document.getElementById('my-portrait-ring');
@@ -179,23 +187,47 @@ function flyCardFromDealer(targetEl, tilt = 0) {
   setTimeout(() => card.remove(), 460);
 }
 
+function generateRoomCode() {
+  const num = Math.floor(1000 + Math.random() * 9000);
+  return `THALES-${num}`;
+}
+
+function getInviteLink(code) {
+  return `${location.origin}${location.pathname}?room=${encodeURIComponent(code)}`;
+}
+
+async function copyInviteLink(code, btnEl) {
+  const link = getInviteLink(code);
+  try {
+    await navigator.clipboard.writeText(link);
+    if (btnEl) {
+      const prev = btnEl.textContent;
+      btnEl.textContent = '✅ Lien copié !';
+      setTimeout(() => { btnEl.textContent = prev; }, 1800);
+    }
+  } catch {
+    prompt('Copiez ce lien pour inviter les autres joueurs :', link);
+  }
+}
+
 // Affiche l'URL publique (en ligne) ou l'URL réseau local (en LAN) à partager aux autres étudiants
 async function loadLanShareInfo() {
+  const code = (roomCodeInput.value || 'THALES-01').trim().toUpperCase();
   const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   if (!isLocal) {
-    lanShareBox.innerHTML = `🌐 Partagez ce lien aux autres étudiants : <code>${location.origin}</code> avec le même code salle.`;
+    lanShareBox.innerHTML = `🌐 Lien à partager : <code>${getInviteLink(code)}</code>`;
     return;
   }
   try {
     const res = await fetch('/api/network-info');
     const data = await res.json();
     if (data.ok && data.lanUrls && data.lanUrls.length > 0) {
-      lanShareBox.innerHTML = `🌐 Sur le même réseau, les autres joueurs ouvrent : <code>${data.lanUrls[0]}</code> et saisissent le même code salle.`;
+      lanShareBox.innerHTML = `🌐 Sur le même réseau, ouvrez : <code>${data.lanUrls[0]}?room=${code}</code>`;
     } else {
-      lanShareBox.innerHTML = `🌐 Partagez votre adresse IP locale + <code>:4177</code> avec le même code salle.`;
+      lanShareBox.innerHTML = `🌐 Partagez votre IP locale + <code>:4177/?room=${code}</code>`;
     }
   } catch {
-    lanShareBox.innerHTML = `🌐 Partagez le lien du jeu avec le même code salle.`;
+    lanShareBox.innerHTML = `🌐 Partagez le code salle <code>${code}</code>.`;
   }
 }
 
@@ -261,6 +293,12 @@ btnTableVirtual.addEventListener('click', () => {
   roomCodeWrap.classList.add('hidden');
 });
 
+btnGenCode.addEventListener('click', () => {
+  roomCodeInput.value = generateRoomCode();
+  loadLanShareInfo();
+});
+roomCodeInput.addEventListener('input', loadLanShareInfo);
+
 btnTableRoom.addEventListener('click', () => {
   selectedTable = 'room';
   btnTableRoom.classList.add('active');
@@ -315,6 +353,7 @@ async function startGame() {
   let playerId = `me-${Date.now()}`;
   let players = [];
 
+  let roomData = null;
   if (selectedTable === 'room') {
     try {
       const res = await fetch('/api/room/join', {
@@ -332,13 +371,20 @@ async function startGame() {
       const data = await res.json();
       if (data.ok) {
         playerId = data.playerId;
-        roomCode = data.room.code;
-        players = data.room.players.slice(0, selectedPlayerCount).map((p) => ({ ...p, points: p.score || 0 }));
+        roomData = data.room;
+        roomCode = roomData.code;
+        players = roomData.players.slice(0, roomData.maxPlayers).map((p) => ({ ...p, points: p.score || 0 }));
       }
     } catch {
       // fallback
     }
   }
+
+  const effectivePackId = roomData ? roomData.packId : selectedPackId;
+  const effectiveDiffKey = roomData ? roomData.difficulty : selectedDifficulty;
+  const effectiveLength = roomData ? roomData.length : length;
+  const effectiveMaxPlayers = roomData ? roomData.maxPlayers : selectedPlayerCount;
+  const effectiveDiff = DIFFICULTY_PROFILES[effectiveDiffKey] || diff;
 
   if (players.length === 0) {
     const botCount = clamp(selectedPlayerCount - 1, 1, VIRTUAL_CLASSMATES.length);
@@ -355,19 +401,20 @@ async function startGame() {
     }));
   }
 
-  const rounds = buildRounds(selectedPackId, length);
-  const packInfo = PACKS.find((p) => p.id === selectedPackId);
-  const baseBudget = length === 3 ? 14 : length === 6 ? 26 : 38;
-  const budget = Math.max(10, baseBudget + diff.budgetDelta);
+  const rounds = buildRounds(effectivePackId, effectiveLength);
+  const packInfo = PACKS.find((p) => p.id === effectivePackId);
+  const baseBudget = effectiveLength === 3 ? 14 : effectiveLength === 6 ? 26 : 38;
+  const budget = Math.max(10, baseBudget + effectiveDiff.budgetDelta);
 
   state = {
     playerId,
     playerName,
     tableType: selectedTable,
     roomCode,
-    packId: selectedPackId,
-    difficulty: diff,
-    packName: selectedPackId === 'full' ? '🃏 Full Pack' : `${packInfo.icon} ${packInfo.name}`,
+    maxPlayers: effectiveMaxPlayers,
+    packId: effectivePackId,
+    difficulty: effectiveDiff,
+    packName: effectivePackId === 'full' ? '🃏 Full Pack' : `${packInfo.icon} ${packInfo.name}`,
     rounds,
     roundIndex: 0,
     budget,
@@ -376,7 +423,7 @@ async function startGame() {
     resilience: 55,
     srm: 50,
     history: [],
-    phase: 'dealing',
+    phase: selectedTable === 'room' && roomData && !roomData.started ? 'lobby' : 'dealing',
     timerPaused: false,
     myChoiceIdx: null,
     myDealtCount: 0,
@@ -391,10 +438,39 @@ async function startGame() {
   mySeatName.textContent = `⭐ ${state.playerName}`;
   dealerPortraitEl.innerHTML = `<div class="portrait-inner">${getCharacterPortraitSvg('jp')}</div>`;
   myPortraitEl.innerHTML = getCharacterPortraitSvg('player');
-  hudDiffTag.textContent = diff.label;
-  if (selectedTable === 'room') startRoomPolling();
+  hudDiffTag.textContent = effectiveDiff.label;
 
-  startRound();
+  if (selectedTable === 'room') {
+    hudRoomBadge.textContent = `🔑 Salle : ${roomCode}`;
+    hudRoomBadge.classList.remove('hidden');
+    startRoomPolling();
+  } else {
+    hudRoomBadge.classList.add('hidden');
+  }
+
+  if (state.phase === 'lobby') {
+    renderLobby();
+  } else {
+    startRound();
+  }
+}
+
+function renderLobby() {
+  lobbyBox.classList.remove('hidden');
+  situationBox.classList.add('hidden');
+  choicesGrid.classList.add('hidden');
+  debriefBar.classList.add('hidden');
+  finalCard.classList.add('hidden');
+  tableDropsEl.innerHTML = '';
+
+  const seated = state.players.length;
+  const remaining = Math.max(0, state.maxPlayers - seated);
+  lobbyCodeEl.textContent = state.roomCode;
+  lobbyRemainingEl.textContent = `${seated} / ${state.maxPlayers} joueur${seated > 1 ? 's' : ''} assis · ${remaining} place${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}`;
+  masterSpeech.textContent = `Salle ${state.roomCode} ouverte ! Il reste ${remaining} place${remaining > 1 ? 's' : ''} avant que je distribue les cartes.`;
+
+  renderSeatsAndDrops();
+  renderLeaderboardAndHUD();
 }
 
 function startRoomPolling() {
@@ -405,10 +481,28 @@ function startRoomPolling() {
       const data = await res.json();
       if (!data.ok) return;
       const room = data.room;
-      state.players = room.players.slice(0, selectedPlayerCount).map((p) => {
+      state.maxPlayers = room.maxPlayers || state.maxPlayers;
+      state.players = room.players.slice(0, state.maxPlayers).map((p, i) => {
         const existing = state.players.find((x) => x.id === p.id);
-        return { ...p, points: existing ? existing.points : 0 };
+        return {
+          ...p,
+          portrait: p.id === state.playerId ? 'player' : VIRTUAL_CLASSMATES[i % VIRTUAL_CLASSMATES.length].portrait,
+          points: existing ? existing.points : 0,
+          timer: existing ? existing.timer : TURN_SECONDS,
+          dealtCards: existing ? existing.dealtCards : 0
+        };
       });
+
+      if (state.phase === 'lobby') {
+        if (room.started) {
+          lobbyBox.classList.add('hidden');
+          startRound();
+        } else {
+          renderLobby();
+        }
+        return;
+      }
+
       for (const [pid, sub] of Object.entries(room.submissions || {})) {
         if (!state.roundSubmissions[pid]) state.roundSubmissions[pid] = sub;
       }
@@ -464,9 +558,22 @@ function renderSeatsAndDrops() {
   const leader = getLeader();
   const isRevealed = state.phase === 'revealed';
 
+  const maxOpponentSeats = Math.max(0, (state.maxPlayers || state.players.length) - 1);
+
   seatOrder.forEach((key, idx) => {
     const p = others[idx];
     const seatEl = seatEls[key];
+    if (!p && idx < maxOpponentSeats && state.phase === 'lobby') {
+      seatEl.classList.remove('hidden', 'seat-played');
+      seatEl.classList.add('seat-empty');
+      seatEl.innerHTML = `
+        <div class="empty-chair">🪑</div>
+        <div class="seat-name">Place libre</div>
+        <div class="seat-pts">En attente…</div>
+      `;
+      return;
+    }
+    seatEl.classList.remove('seat-empty');
     if (!p) {
       seatEl.classList.add('hidden');
       seatEl.innerHTML = '';
@@ -495,6 +602,11 @@ function renderSeatsAndDrops() {
   });
 
   updateTimersOnly();
+
+  if (state.phase === 'lobby') {
+    myHandCount.textContent = 'En attente…';
+    return;
+  }
 
   // Emplacements de cartes sur le tapis vert : mise à jour ciblée par slot pour ne jamais refaire bouger une carte déjà posée
   if (tableDropsEl.children.length !== state.players.length) {
@@ -639,6 +751,7 @@ function startRound() {
   state.roundSubmissions = {};
 
   situationBox.classList.remove('hidden');
+  lobbyBox.classList.add('hidden');
   choicesGrid.classList.remove('hidden');
   choicesGrid.innerHTML = ''; // Main VIDE au départ avant la distribution 1 par 1 !
   debriefBar.classList.add('hidden');
@@ -968,6 +1081,31 @@ function downloadReport() {
 btnStartGame.addEventListener('click', startGame);
 btnCheck.addEventListener('click', () => checkMyTurn(false));
 btnPauseTimer.addEventListener('click', togglePauseTimer);
+hudRoomBadge.addEventListener('click', () => state && copyInviteLink(state.roomCode, hudRoomBadge));
+btnCopyInvite.addEventListener('click', () => state && copyInviteLink(state.roomCode, btnCopyInvite));
+btnForceStart.addEventListener('click', async () => {
+  if (!state || state.tableType !== 'room') return;
+  try {
+    await fetch('/api/room/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ roomCode: state.roomCode })
+    });
+  } catch {
+    // ignore
+  }
+  lobbyBox.classList.add('hidden');
+  startRound();
+});
+
+// Pré-remplit le code de salle si ouvert via un lien d'invitation (?room=THALES-1234)
+const urlRoom = new URLSearchParams(location.search).get('room');
+if (urlRoom) {
+  roomCodeInput.value = urlRoom.trim().toUpperCase().slice(0, 16);
+  btnTableRoom.click();
+} else {
+  roomCodeInput.value = generateRoomCode();
+}
 btnNextTurn.addEventListener('click', async () => {
   if (state.tableType === 'room') {
     try {
