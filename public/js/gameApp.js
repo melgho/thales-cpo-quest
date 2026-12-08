@@ -25,6 +25,7 @@ const btnTableRoom = document.getElementById('btn-table-room');
 const roomCodeWrap = document.getElementById('room-code-wrap');
 const roomCodeInput = document.getElementById('room-code-input');
 const btnGenCode = document.getElementById('btn-gen-code');
+const setupQrImg = document.getElementById('setup-qr-img');
 const lanShareBox = document.getElementById('lan-share-box');
 const packsPicker = document.getElementById('packs-picker');
 const btnStartGame = document.getElementById('btn-start-game');
@@ -38,6 +39,7 @@ const btnPauseTimer = document.getElementById('btn-pause-timer');
 const btnMenu = document.getElementById('btn-menu');
 
 const lobbyBox = document.getElementById('lobby-box');
+const lobbyQrImg = document.getElementById('lobby-qr-img');
 const lobbyCodeEl = document.getElementById('lobby-code');
 const lobbyRemainingEl = document.getElementById('lobby-remaining');
 const btnCopyInvite = document.getElementById('btn-copy-invite');
@@ -187,13 +189,21 @@ function flyCardFromDealer(targetEl, tilt = 0) {
   setTimeout(() => card.remove(), 460);
 }
 
+let cachedLanOrigin = null;
+
 function generateRoomCode() {
   const num = Math.floor(1000 + Math.random() * 9000);
   return `THALES-${num}`;
 }
 
 function getInviteLink(code) {
-  return `${location.origin}${location.pathname}?room=${encodeURIComponent(code)}`;
+  const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  const base = isLocal && cachedLanOrigin ? cachedLanOrigin : location.origin;
+  return `${base}/?room=${encodeURIComponent(code)}`;
+}
+
+function getQrUrl(targetUrl, size = 160) {
+  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=6&data=${encodeURIComponent(targetUrl)}`;
 }
 
 async function copyInviteLink(code, btnEl) {
@@ -210,25 +220,24 @@ async function copyInviteLink(code, btnEl) {
   }
 }
 
-// Affiche l'URL publique (en ligne) ou l'URL réseau local (en LAN) à partager aux autres étudiants
+// Affiche le QR Code scannable + l'URL publique (en ligne) ou réseau local (LAN)
 async function loadLanShareInfo() {
   const code = (roomCodeInput.value || 'THALES-01').trim().toUpperCase();
   const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-  if (!isLocal) {
-    lanShareBox.innerHTML = `🌐 Lien à partager : <code>${getInviteLink(code)}</code>`;
-    return;
-  }
-  try {
-    const res = await fetch('/api/network-info');
-    const data = await res.json();
-    if (data.ok && data.lanUrls && data.lanUrls.length > 0) {
-      lanShareBox.innerHTML = `🌐 Sur le même réseau, ouvrez : <code>${data.lanUrls[0]}?room=${code}</code>`;
-    } else {
-      lanShareBox.innerHTML = `🌐 Partagez votre IP locale + <code>:4177/?room=${code}</code>`;
+  if (isLocal && !cachedLanOrigin) {
+    try {
+      const res = await fetch('/api/network-info');
+      const data = await res.json();
+      if (data.ok && data.lanUrls && data.lanUrls.length > 0) {
+        cachedLanOrigin = new URL(data.lanUrls[0]).origin;
+      }
+    } catch {
+      // ignore
     }
-  } catch {
-    lanShareBox.innerHTML = `🌐 Partagez le code salle <code>${code}</code>.`;
   }
+  const link = getInviteLink(code);
+  if (setupQrImg) setupQrImg.src = getQrUrl(link, 120);
+  lanShareBox.innerHTML = `📱 Scannez le QR Code ou ouvrez : <code>${link}</code>`;
 }
 
 // Setup UI : 4 Packs + Full Pack en un seul sélecteur direct
@@ -466,8 +475,15 @@ function renderLobby() {
   const seated = state.players.length;
   const remaining = Math.max(0, state.maxPlayers - seated);
   lobbyCodeEl.textContent = state.roomCode;
+  if (lobbyQrImg) {
+    const qrSrc = getQrUrl(getInviteLink(state.roomCode), 180);
+    if (lobbyQrImg.dataset.qrSrc !== qrSrc) {
+      lobbyQrImg.dataset.qrSrc = qrSrc;
+      lobbyQrImg.src = qrSrc;
+    }
+  }
   lobbyRemainingEl.textContent = `${seated} / ${state.maxPlayers} joueur${seated > 1 ? 's' : ''} assis · ${remaining} place${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}`;
-  masterSpeech.textContent = `Salle ${state.roomCode} ouverte ! Il reste ${remaining} place${remaining > 1 ? 's' : ''} avant que je distribue les cartes.`;
+  masterSpeech.textContent = `Salle « ${state.roomCode} » ouverte ! Scannez le QR Code — il reste ${remaining} place${remaining > 1 ? 's' : ''}.`;
 
   renderSeatsAndDrops();
   renderLeaderboardAndHUD();

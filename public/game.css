@@ -192,7 +192,57 @@ body {
   border-radius: 8px;
 }
 .lobby-remaining { font-size: 13.5px; font-weight: 700; color: var(--cyan); }
-.lobby-actions { margin-top: 4px; }
+.lobby-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
+
+.setup-qr-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.setup-qr-row .lan-share { margin-top: 0; flex: 1; }
+
+.lobby-qr-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.lobby-info-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.qr-card {
+  background: #ffffff;
+  border-radius: 11px;
+  padding: 7px 7px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+.qr-card span {
+  font-size: 10px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.qr-img {
+  display: block;
+  width: 124px;
+  height: 124px;
+  border-radius: 6px;
+  background: #ffffff;
+}
+.qr-img.qr-sm {
+  width: 72px;
+  height: 72px;
+  padding: 4px;
+  border-radius: 8px;
+}
 
 .poker-seat.seat-empty {
   border-style: dashed;
