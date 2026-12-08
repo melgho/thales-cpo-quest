@@ -293,6 +293,11 @@ body {
   border-color: #f59e0b !important;
   color: #fde68a !important;
 }
+.btn-muted {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border-color: rgba(239, 68, 68, 0.55) !important;
+  color: #fca5a5 !important;
+}
 
 .hard-banner {
   background: rgba(245, 158, 11, 0.12);

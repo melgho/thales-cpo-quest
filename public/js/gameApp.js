@@ -15,6 +15,9 @@ import {
   DIFFICULTY_PROFILES,
   getCharacterPortraitSvg
 } from './gameData.js';
+import { SoundEngine } from './soundEngine.js';
+
+const sound = new SoundEngine();
 
 const setupScreen = document.getElementById('setup-screen');
 const playScreen = document.getElementById('play-screen');
@@ -40,6 +43,8 @@ const hudLeader = document.getElementById('hud-leader');
 const hudDiffTag = document.getElementById('hud-diff-tag');
 const hudTurn = document.getElementById('hud-turn');
 const hudBudget = document.getElementById('hud-budget');
+const btnMuteSfx = document.getElementById('btn-mute-sfx');
+const btnMuteVoice = document.getElementById('btn-mute-voice');
 const btnPauseTimer = document.getElementById('btn-pause-timer');
 const btnMenu = document.getElementById('btn-menu');
 
@@ -336,6 +341,7 @@ function buildRounds(packId, length) {
 }
 
 function clearTimers() {
+  sound.stopSpeech();
   if (pollTimer) clearInterval(pollTimer);
   pollTimer = null;
   if (countdownTimer) clearInterval(countdownTimer);
@@ -777,12 +783,12 @@ function startRound() {
   renderSeatsAndDrops();
   renderLeaderboardAndHUD();
 
-  // Distribution progressive 1 par 1 depuis Jean Potage (3 passes de distribution)
+  // Distribution progressive 1 par 1 depuis Jean Potage (3 passes de distribution avec son de carte)
   const activeSeatEls = seatOrder.map((k) => seatEls[k]).filter((el) => el && !el.classList.contains('hidden'));
   r.choices.forEach((ch, cardIdx) => {
     const tDeal = setTimeout(() => {
       if (!state || state.phase !== 'dealing') return;
-      // Cartes volantes vers les adversaires + vers votre main
+      sound.playCardDeal();
       activeSeatEls.forEach((sEl, sIdx) => flyCardFromDealer(sEl, (sIdx - 2) * 6));
       flyCardFromDealer(choicesGrid, (cardIdx - 1) * 5);
 
@@ -796,11 +802,14 @@ function startRound() {
     dealTimers.push(tDeal);
   });
 
-  // Une fois les 3 cartes distribuées : déverrouille la main, lance le chrono 30s et les bots
-  const tStartPlay = setTimeout(() => {
-    if (!state || state.phase !== 'dealing') return;
+  // Fonction qui démarre réellement le chrono 30s et la partie APRÈS lecture audio de Jean Potage
+  let playStarted = false;
+  const beginPlayPhase = () => {
+    if (playStarted || !state || (state.phase !== 'reading' && state.phase !== 'dealing')) return;
+    playStarted = true;
     state.phase = 'playing';
-    masterSpeech.textContent = `Les 3 cartes sont en main ! Vous avez ${TURN_SECONDS} secondes — qui joue en premier ?`;
+    state.hurrySpoken = false;
+    masterSpeech.textContent = `Top chrono (${TURN_SECONDS}s) ! À vous de poser votre carte !`;
 
     choicesGrid.querySelectorAll('.strategy-card').forEach((btn, i) => {
       const cost = getChoiceCost(r.choices[i]);
@@ -815,9 +824,21 @@ function startRound() {
         if (!state.roundSubmissions[pl.id] && pl.timer > 0) {
           pl.timer -= 1;
           changed = true;
-          if (pl.timer === 0 && pl.id === state.playerId) {
-            checkMyTurn(true);
-            return;
+
+          if (pl.id === state.playerId) {
+            // Relance orale de Jean Potage quand il reste 10s (env. 75% des tours pour rester naturel)
+            if (pl.timer === 10 && !state.hurrySpoken && Math.random() < 0.8) {
+              state.hurrySpoken = true;
+              const hurryLine = sound.speakHurryUp();
+              masterSpeech.textContent = `⏱️ ${hurryLine}`;
+            }
+            if (pl.timer <= 5 && pl.timer > 0) {
+              sound.playTimerTick();
+            }
+            if (pl.timer === 0) {
+              checkMyTurn(true);
+              return;
+            }
           }
         }
       }
@@ -843,6 +864,7 @@ function startRound() {
               tag: botChoice.tag,
               quality: botChoice.quality
             };
+            sound.playCardPlace();
             if (state.myChoiceIdx === null) {
               masterSpeech.textContent = `${bot.name} a posé sa carte à l’envers sur le tapis ! À toi ${state.playerName} !`;
             }
@@ -854,8 +876,22 @@ function startRound() {
         botTimers.push(tBot);
       });
     }
+  };
+  state.onFinishReading = beginPlayPhase;
+
+  // Une fois les 3 cartes distribuées : Jean Potage lit la question en audio, PUIS lance le chrono !
+  const tStartRead = setTimeout(() => {
+    if (!state || state.phase !== 'dealing') return;
+    state.phase = 'reading';
+    if (sound.voiceMuted) {
+      beginPlayPhase();
+      return;
+    }
+    masterSpeech.textContent = `🗣️ Jean Potage lit la question… (le chrono démarre juste après)`;
+    const spokenText = `${r.title}. ${state.difficulty.prefix}${r.question}`;
+    sound.speak(spokenText, beginPlayPhase);
   }, 1580);
-  dealTimers.push(tStartPlay);
+  dealTimers.push(tStartRead);
 }
 
 async function playMyCard(idx) {
@@ -866,6 +902,7 @@ async function playMyCard(idx) {
   if (!ch || cost > state.budget) return;
 
   state.myChoiceIdx = idx;
+  sound.playCardPlace();
   state.roundSubmissions[state.playerId] = {
     choiceIdx: idx,
     choiceTitle: ch.title,
@@ -921,6 +958,7 @@ function checkAllPlayed() {
 
 async function checkMyTurn(isTimeout = false) {
   if (state.phase !== 'playing' || state.myChoiceIdx !== null) return;
+  sound.playCheck();
   state.myChoiceIdx = -1; // -1 signifie Check (Passer)
   state.roundSubmissions[state.playerId] = {
     choiceIdx: -1,
@@ -967,7 +1005,10 @@ function revealRound() {
   }
 
   const myPts = state.roundSubmissions[state.playerId]?.gainedPts || 0;
-  masterSpeech.textContent = nextMotivation(isMyCheck ? 'check' : myChoice.quality, state.playerName);
+  const motivation = nextMotivation(isMyCheck ? 'check' : myChoice.quality, state.playerName);
+  masterSpeech.textContent = motivation;
+  sound.playReveal(isMyCheck ? 'medium' : myChoice.quality);
+  sound.speak(motivation);
 
   if (myChoice) {
     state.budget = Math.max(0, state.budget - myCost);
@@ -1062,6 +1103,24 @@ function renderFinal() {
 btnStartGame.addEventListener('click', startGame);
 btnCheck.addEventListener('click', () => checkMyTurn(false));
 btnPauseTimer.addEventListener('click', togglePauseTimer);
+
+btnMuteSfx.addEventListener('click', () => {
+  const next = !sound.sfxMuted;
+  sound.setSfxMuted(next);
+  btnMuteSfx.textContent = next ? '🔇 Effets' : '🔊 Effets';
+  btnMuteSfx.classList.toggle('btn-muted', next);
+});
+
+btnMuteVoice.addEventListener('click', () => {
+  const next = !sound.voiceMuted;
+  sound.setVoiceMuted(next);
+  btnMuteVoice.textContent = next ? '🔇 Voix JP' : '🗣️ Voix JP';
+  btnMuteVoice.classList.toggle('btn-muted', next);
+  // Si on coupe la voix pendant que Jean Potage lit la question, le chrono démarre aussitôt !
+  if (next && state && state.phase === 'reading' && state.onFinishReading) {
+    state.onFinishReading();
+  }
+});
 hudRoomBadge.addEventListener('click', () => state && copyInviteLink(state.roomCode, hudRoomBadge, state.roomName));
 btnCopyInvite.addEventListener('click', () => state && copyInviteLink(state.roomCode, btnCopyInvite, state.roomName));
 btnForceStart.addEventListener('click', async () => {
