@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>THALES CPO QUEST — Final Table</title>
+  <title>THALES — CPO Card Game</title>
   <link rel="stylesheet" href="game.css" />
 </head>
 <body>
@@ -21,7 +21,7 @@
     <div class="setup-card">
       <div class="setup-brand">
         <span class="brand-mark">THALES</span>
-        <h1>CPO QUEST · Final Table</h1>
+        <h1>CPO Card Game</h1>
       </div>
 
       <div class="setup-row">
@@ -128,7 +128,10 @@
     </header>
 
     <main class="poker-layout">
-      <!-- ZONE TABLE OVALE + JEAN POTAGE DEALER EN HAUT AU CENTRE -->
+      <!-- CLASSEMENT EN DIRECT EN RUBAN HORIZONTAL COMPACT -->
+      <div id="leaderboard-list" class="leaderboard-strip"></div>
+
+      <!-- ZONE TABLE OVALE PLEINE PAGE CENTRÉE + JEAN POTAGE DEALER EN HAUT -->
       <section class="poker-stage">
         <div class="poker-table-wrapper">
           <!-- JEAN POTAGE DEALER AU MILIEU EN HAUT DE LA TABLE -->
@@ -157,7 +160,7 @@
 
           <!-- TAPIS OVALE VERT FINAL TABLE -->
           <div class="poker-felt">
-            <div class="felt-watermark">THALES · FINAL TABLE</div>
+            <div class="felt-watermark">THALES · CPO CARD GAME</div>
 
             <!-- Cartes posées sur le tapis (à l'envers puis retournées) -->
             <div id="table-drops" class="table-drops"></div>
@@ -244,49 +247,6 @@
         <!-- VOTRE MAIN DE 3 CARTES -->
         <div id="choices-grid" class="cards-hand"></div>
       </section>
-
-      <!-- COLONNE DROITE ÉPURÉE (SANS MINI-CANVAS) -->
-      <aside class="sidebar">
-        <section class="card">
-          <div class="side-title">🏆 Classement en direct</div>
-          <div id="leaderboard-list" class="leaderboard-list"></div>
-        </section>
-
-        <section class="card">
-          <div class="side-title">📊 Impact Thales Achats</div>
-          <div class="gauges-list">
-            <div class="gauge-item">
-              <div class="gauge-top">
-                <span class="term-tip" data-term="PIMM">Maturité PIMM©</span>
-                <strong id="val-maturity">52 %</strong>
-              </div>
-              <div class="gauge-track"><div id="bar-maturity" class="gauge-fill fill-cyan" style="width:52%"></div></div>
-              <small class="gauge-sub"><span class="term-tip" data-term="Cm">Coeff. Cm</span> = <span id="val-cm">0,98</span></small>
-            </div>
-            <div class="gauge-item">
-              <div class="gauge-top">
-                <span class="term-tip" data-term="3C">Valeur Nette</span>
-                <strong id="val-netvalue">+0,60 %</strong>
-              </div>
-              <div class="gauge-track"><div id="bar-netvalue" class="gauge-fill fill-emerald" style="width:45%"></div></div>
-            </div>
-            <div class="gauge-item">
-              <div class="gauge-top">
-                <span class="term-tip" data-term="IRMM">Résilience IRMM</span>
-                <strong id="val-resilience">55 / 100</strong>
-              </div>
-              <div class="gauge-track"><div id="bar-resilience" class="gauge-fill fill-amber" style="width:55%"></div></div>
-            </div>
-            <div class="gauge-item">
-              <div class="gauge-top">
-                <span class="term-tip" data-term="PRIME">SRM PRIME© & RSE</span>
-                <strong id="val-srm">50 / 100</strong>
-              </div>
-              <div class="gauge-track"><div id="bar-srm" class="gauge-fill fill-pink" style="width:50%"></div></div>
-            </div>
-          </div>
-        </section>
-      </aside>
     </main>
   </div>
 

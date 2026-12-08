@@ -93,15 +93,6 @@ const recoImproveList = document.getElementById('reco-improve-list');
 const btnPlayAgain = document.getElementById('btn-play-again');
 
 const leaderboardList = document.getElementById('leaderboard-list');
-const valMaturity = document.getElementById('val-maturity');
-const barMaturity = document.getElementById('bar-maturity');
-const valCm = document.getElementById('val-cm');
-const valNetValue = document.getElementById('val-netvalue');
-const barNetValue = document.getElementById('bar-netvalue');
-const valResilience = document.getElementById('val-resilience');
-const barResilience = document.getElementById('bar-resilience');
-const valSrm = document.getElementById('val-srm');
-const barSrm = document.getElementById('bar-srm');
 
 const tooltipEl = document.getElementById('glossary-tooltip');
 const tooltipTitleEl = document.getElementById('tooltip-title');
@@ -570,19 +561,6 @@ function renderLeaderboardAndHUD() {
       return `<div class="lb-row ${i === 0 ? 'lb-top' : ''} ${isMe ? 'lb-me' : ''}"><strong>${medal} ${p.name}</strong><span>${p.points} pts</span></div>`;
     })
     .join('');
-
-  valMaturity.textContent = `${state.maturity} %`;
-  barMaturity.style.width = `${state.maturity}%`;
-  valCm.textContent = (1.5 - state.maturity / 100).toFixed(2).replace('.', ',');
-
-  valNetValue.textContent = `${state.netValue >= 0 ? '+' : ''}${state.netValue.toFixed(2).replace('.', ',')} %`;
-  barNetValue.style.width = `${clamp(Math.round(((state.netValue + 1.5) / 6.5) * 100), 6, 100)}%`;
-
-  valResilience.textContent = `${state.resilience} / 100`;
-  barResilience.style.width = `${state.resilience}%`;
-
-  valSrm.textContent = `${state.srm} / 100`;
-  barSrm.style.width = `${state.srm}%`;
 }
 
 function renderSeatsAndDrops() {

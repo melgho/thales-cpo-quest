@@ -65,7 +65,7 @@ body {
   padding: 22px 24px;
   box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
 }
-.setup-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.setup-brand { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 16px; text-align: center; }
 .brand-mark {
   background: linear-gradient(135deg, #f59e0b, #fbbf24);
   color: #060b18;
@@ -368,21 +368,54 @@ body {
 .btn-outline { background: transparent; border: 1px solid rgba(0, 209, 255, 0.5); color: #7dd3fc; }
 .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
 
-/* FINAL TABLE POKER LAYOUT */
+/* FINAL TABLE POKER LAYOUT — PLEINE PAGE CENTRÉE */
 .poker-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 14px;
-  padding: 12px 18px 22px;
-  max-width: 1520px;
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 24px 20px;
+  width: 100%;
+  min-height: calc(100vh - 54px);
 }
 
-.poker-stage { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.leaderboard-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.leaderboard-strip .lb-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(14, 26, 43, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+.poker-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  max-width: 1420px;
+  flex: 1;
+}
 
 .poker-table-wrapper {
   position: relative;
-  padding: 88px 124px 52px;
+  padding: 88px 132px 54px;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 /* GRANDS PORTRAITS CIRCULAIRES + ANNEAU CHRONOMÈTRE RADIAL 60S */
@@ -579,7 +612,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 11px;
-  min-height: 330px;
+  min-height: 360px;
+  justify-content: center;
 }
 
 .felt-watermark {
