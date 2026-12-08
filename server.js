@@ -2,9 +2,35 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
+const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
 
 const PORT = process.env.PORT || 4177;
 const PUBLIC_DIR = path.join(__dirname, 'public');
+
+// Cache mémoire MP3 pour la voix neurale française de Jean Potage (fr-FR-HenriNeural)
+const ttsCache = new Map();
+const MAX_TTS_CACHE = 120;
+
+async function synthesizeFrenchNeuralMp3(text) {
+  const clean = String(text || '').trim().slice(0, 500);
+  if (!clean) return Buffer.alloc(0);
+  if (ttsCache.has(clean)) return ttsCache.get(clean);
+
+  const tts = new MsEdgeTTS();
+  await tts.setMetadata('fr-FR-HenriNeural', OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+  const { audioStream } = tts.toStream(clean);
+  const chunks = [];
+  for await (const chunk of audioStream) {
+    chunks.push(chunk);
+  }
+  const buf = Buffer.concat(chunks);
+  if (ttsCache.size >= MAX_TTS_CACHE) {
+    const firstKey = ttsCache.keys().next().value;
+    ttsCache.delete(firstKey);
+  }
+  ttsCache.set(clean, buf);
+  return buf;
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -114,6 +140,23 @@ function serializeRoom(room) {
 }
 
 async function handleApi(req, res, urlPath) {
+  if (req.method === 'GET' && urlPath === '/api/tts') {
+    try {
+      const parsed = new URL(req.url, `http://127.0.0.1:${PORT}`);
+      const text = parsed.searchParams.get('text') || '';
+      const mp3 = await synthesizeFrenchNeuralMp3(text);
+      res.writeHead(200, {
+        'Content-Type': 'audio/mpeg',
+        'Content-Length': mp3.length,
+        'Cache-Control': 'public, max-age=86400'
+      });
+      res.end(mp3);
+    } catch (err) {
+      sendJson(res, 500, { ok: false, error: 'TTS indisponible' });
+    }
+    return;
+  }
+
   if (req.method === 'GET' && urlPath === '/api/network-info') {
     return sendJson(res, 200, {
       ok: true,

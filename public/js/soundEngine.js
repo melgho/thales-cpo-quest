@@ -21,6 +21,8 @@ export class SoundEngine {
     this.voiceMuted = false;
     this.hurryIdx = 0;
     this.preferredVoice = null;
+    this.currentAudio = null;
+    this.speechToken = 0;
 
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       const loadVoices = () => {
@@ -59,6 +61,16 @@ export class SoundEngine {
   }
 
   stopSpeech() {
+    this.speechToken += 1;
+    if (this.currentAudio) {
+      try {
+        this.currentAudio.pause();
+        this.currentAudio.src = '';
+      } catch {
+        // ignore
+      }
+      this.currentAudio = null;
+    }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
@@ -200,7 +212,37 @@ export class SoundEngine {
   }
 
   /**
-   * Fait parler Jean Potage en français et appelle onDone dès qu'il a fini (ou immédiatement si muet)
+   * Prépare le texte pour une prononciation française naturelle (sigles, symboles)
+   */
+  normalizeForFrenchSpeech(text) {
+    return String(text || '')
+      .replace(/\[\[([A-Za-z0-9]+)\|([^\]]+)\]\]/g, '$2')
+      .replace(/[«»"]/g, '')
+      .replace(/©/g, '')
+      .replace(/Δ1/g, 'Delta 1')
+      .replace(/Δ2/g, 'Delta 2')
+      .replace(/Δ3/g, 'Delta 3')
+      .replace(/\bM€/g, "millions d'euros")
+      .replace(/\bpts\b/g, 'points')
+      .replace(/\bPIMM\b/g, 'Pimme')
+      .replace(/\bIRMM\b/g, 'I R M M')
+      .replace(/\bTDHA\b/g, 'T D H A')
+      .replace(/\bSRL\b/g, 'S R L')
+      .replace(/\bTRL\b/g, 'T R L')
+      .replace(/\bRFAR\b/g, 'R F A R')
+      .replace(/\bPLM\b/g, 'P L M')
+      .replace(/\bERP\b/g, 'E R P')
+      .replace(/\bS2C\b/g, 'S 2 C')
+      .replace(/\bDRF\b/g, 'D R F')
+      .replace(/\bCPO\b/g, 'C P O')
+      .replace(/\bCm\b/g, 'C m')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /**
+   * Fait parler Jean Potage avec la voix neurale française naturelle (fr-FR-HenriNeural via /api/tts)
+   * avec repli automatique vers speechSynthesis uniquement si hors-ligne
    */
   speak(text, onDone = null) {
     const done = (() => {
@@ -213,41 +255,70 @@ export class SoundEngine {
       };
     })();
 
-    if (this.voiceMuted || typeof window === 'undefined' || !('speechSynthesis' in window) || !text) {
+    if (this.voiceMuted || !text) {
       done();
       return;
     }
 
     this.stopSpeech();
-    const clean = String(text)
-      .replace(/\[\[([A-Za-z0-9]+)\|([^\]]+)\]\]/g, '$2')
-      .replace(/[«»"]/g, '')
-      .replace(/©/g, '')
-      .trim();
+    const myToken = this.speechToken;
+    const clean = this.normalizeForFrenchSpeech(text);
+    if (!clean) {
+      done();
+      return;
+    }
 
+    const audio = new Audio(`/api/tts?text=${encodeURIComponent(clean)}`);
+    audio.preload = 'auto';
+    this.currentAudio = audio;
+
+    // Sécurité anti-blocage
+    const maxMs = Math.max(7000, Math.min(24000, clean.length * 95));
+    const safetyTimer = setTimeout(() => {
+      if (this.speechToken === myToken) done();
+    }, maxMs);
+
+    const finish = () => {
+      clearTimeout(safetyTimer);
+      if (this.currentAudio === audio) this.currentAudio = null;
+      if (this.speechToken === myToken) done();
+    };
+
+    audio.onended = finish;
+    audio.onerror = () => {
+      clearTimeout(safetyTimer);
+      if (this.currentAudio === audio) this.currentAudio = null;
+      if (this.speechToken !== myToken) return;
+      this.speakFallbackBrowser(clean, done);
+    };
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        clearTimeout(safetyTimer);
+        if (this.currentAudio === audio) this.currentAudio = null;
+        if (this.speechToken !== myToken) return;
+        this.speakFallbackBrowser(clean, done);
+      });
+    }
+  }
+
+  speakFallbackBrowser(clean, done) {
+    if (this.voiceMuted || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      done();
+      return;
+    }
     const utter = new SpeechSynthesisUtterance(clean);
     utter.lang = 'fr-FR';
-    utter.rate = 1.05;
-    utter.pitch = 0.96;
+    utter.rate = 1.03;
     if (this.preferredVoice) utter.voice = this.preferredVoice;
-
-    // Sécurité anti-blocage si le navigateur ne déclenche pas onend
-    const maxMs = Math.max(4500, Math.min(18000, clean.length * 75));
-    const safetyTimer = setTimeout(done, maxMs);
-
-    utter.onend = () => {
-      clearTimeout(safetyTimer);
-      done();
-    };
-    utter.onerror = () => {
-      clearTimeout(safetyTimer);
-      done();
-    };
-
+    const safety = setTimeout(done, Math.max(4500, clean.length * 75));
+    utter.onend = () => { clearTimeout(safety); done(); };
+    utter.onerror = () => { clearTimeout(safety); done(); };
     try {
       window.speechSynthesis.speak(utter);
     } catch {
-      clearTimeout(safetyTimer);
+      clearTimeout(safety);
       done();
     }
   }
