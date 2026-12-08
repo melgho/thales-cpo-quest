@@ -1,0 +1,33 @@
+{
+  "engine": "gemini-3.8-flash-tts",
+  "voiceId": "voice_zz2bhhp4vqk9",
+  "persona": "Jean Potage — Vieux Magicien des Achats",
+  "format": "wav",
+  "clips": [
+    "hurry-0",
+    "hurry-1",
+    "hurry-2",
+    "hurry-3",
+    "q-d1",
+    "q-d2",
+    "q-d3",
+    "q-h1",
+    "q-h2",
+    "q-h3",
+    "q-i1",
+    "q-i2",
+    "q-i3",
+    "q-r1",
+    "q-r2",
+    "q-r3",
+    "q-s1",
+    "q-s2",
+    "q-s3",
+    "verdict-good-0",
+    "verdict-good-1",
+    "verdict-good-2",
+    "verdict-good-3",
+    "verdict-good-4"
+  ],
+  "updatedAt": "2026-12-08T16:39:35.995Z"
+}

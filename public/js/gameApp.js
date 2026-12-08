@@ -128,10 +128,14 @@ function pointsForQuality(q) {
 }
 
 function nextMotivation(quality, playerName) {
-  const list = JEAN_POTAGE_MOTIVATIONS[quality] || JEAN_POTAGE_MOTIVATIONS.medium;
-  const idx = motivationCursor[quality] % list.length;
-  motivationCursor[quality] += 1;
-  return list[idx].replace('{name}', playerName);
+  const bucket = JEAN_POTAGE_MOTIVATIONS[quality] ? quality : 'medium';
+  const list = JEAN_POTAGE_MOTIVATIONS[bucket];
+  const idx = motivationCursor[bucket] % list.length;
+  motivationCursor[bucket] += 1;
+  return {
+    text: list[idx].replace('{name}', playerName),
+    clipId: `verdict-${bucket}-${idx}`
+  };
 }
 
 function formatWithTooltips(rawText) {
@@ -889,7 +893,7 @@ function startRound() {
     }
     masterSpeech.textContent = `🗣️ Jean Potage lit la question… (le chrono démarre juste après)`;
     const spokenText = `${r.title}. ${state.difficulty.prefix}${r.question}`;
-    sound.speak(spokenText, beginPlayPhase);
+    sound.speak(spokenText, beginPlayPhase, `q-${r.id}`);
   }, 1580);
   dealTimers.push(tStartRead);
 }
@@ -1006,9 +1010,9 @@ function revealRound() {
 
   const myPts = state.roundSubmissions[state.playerId]?.gainedPts || 0;
   const motivation = nextMotivation(isMyCheck ? 'check' : myChoice.quality, state.playerName);
-  masterSpeech.textContent = motivation;
+  masterSpeech.textContent = motivation.text;
   sound.playReveal(isMyCheck ? 'medium' : myChoice.quality);
-  sound.speak(motivation);
+  sound.speak(motivation.text, null, motivation.clipId);
 
   if (myChoice) {
     state.budget = Math.max(0, state.budget - myCost);

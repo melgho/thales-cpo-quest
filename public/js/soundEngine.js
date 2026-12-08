@@ -23,6 +23,20 @@ export class SoundEngine {
     this.preferredVoice = null;
     this.currentAudio = null;
     this.speechToken = 0;
+    this.geminiClips = new Set();
+    this.geminiFormat = 'wav';
+
+    if (typeof window !== 'undefined' && typeof fetch === 'function') {
+      fetch('/audio/manifest.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((manifest) => {
+          if (manifest && Array.isArray(manifest.clips)) {
+            this.geminiClips = new Set(manifest.clips);
+            if (manifest.format) this.geminiFormat = manifest.format;
+          }
+        })
+        .catch(() => {});
+    }
 
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       const loadVoices = () => {
@@ -241,10 +255,12 @@ export class SoundEngine {
   }
 
   /**
-   * Fait parler Jean Potage avec la voix neurale française naturelle (fr-FR-HenriNeural via /api/tts)
-   * avec repli automatique vers speechSynthesis uniquement si hors-ligne
+   * Fait parler Jean Potage :
+   * 1. En priorité via le clip pré-généré Gemini 3.8 Flash TTS (voix de vieux magicien / maître du jeu)
+   * 2. Sinon via l'endpoint /api/tts (Gemini ou voix neurale)
+   * 3. Repli navigateur uniquement si hors-ligne
    */
-  speak(text, onDone = null) {
+  speak(text, onDone = null, clipId = null) {
     const done = (() => {
       let called = false;
       return () => {
@@ -268,7 +284,12 @@ export class SoundEngine {
       return;
     }
 
-    const audio = new Audio(`/api/tts?text=${encodeURIComponent(clean)}`);
+    const useGeminiClip = clipId && this.geminiClips.has(clipId);
+    const src = useGeminiClip
+      ? `/audio/${encodeURIComponent(clipId)}.${this.geminiFormat}`
+      : `/api/tts?text=${encodeURIComponent(clean)}`;
+
+    const audio = new Audio(src);
     audio.preload = 'auto';
     this.currentAudio = audio;
 
@@ -327,9 +348,10 @@ export class SoundEngine {
    * Relance orale de Jean Potage quand il reste peu de temps
    */
   speakHurryUp() {
-    const line = HURRY_UP_LINES[this.hurryIdx % HURRY_UP_LINES.length];
+    const idx = this.hurryIdx % HURRY_UP_LINES.length;
+    const line = HURRY_UP_LINES[idx];
     this.hurryIdx += 1;
-    this.speak(line);
+    this.speak(line, null, `hurry-${idx}`);
     return line;
   }
 }

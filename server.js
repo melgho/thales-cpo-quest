@@ -39,6 +39,8 @@ const MIME_TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.wav': 'audio/wav',
+  '.mp3': 'audio/mpeg',
   '.ico': 'image/x-icon',
   '.md': 'text/markdown; charset=utf-8'
 };

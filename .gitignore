@@ -13,6 +13,8 @@ public/js/gameCanvas.js
 
 # Système & Node
 node_modules/
+.env
+.env.*
 .DS_Store
 Thumbs.db
 *.log

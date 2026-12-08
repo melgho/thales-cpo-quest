@@ -9,6 +9,7 @@
   "author": "Jean Potage — Chief Procurement Officer, Thales Group",
   "license": "MIT",
   "dependencies": {
+    "@google/genai": "^3.8.0",
     "msedge-tts": "^2.1.1"
   }
 }
