@@ -189,7 +189,7 @@ function flyCardFromDealer(targetEl, tilt = 0) {
   setTimeout(() => card.remove(), 460);
 }
 
-let cachedLanOrigin = null;
+const PUBLIC_GAME_URL = 'https://thales-cpo-quest.onrender.com';
 
 function generateRoomCode() {
   const num = Math.floor(1000 + Math.random() * 9000);
@@ -197,9 +197,7 @@ function generateRoomCode() {
 }
 
 function getInviteLink(code) {
-  const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-  const base = isLocal && cachedLanOrigin ? cachedLanOrigin : location.origin;
-  return `${base}/?room=${encodeURIComponent(code)}`;
+  return `${PUBLIC_GAME_URL}/?room=${encodeURIComponent(code)}`;
 }
 
 function getQrUrl(targetUrl, size = 160) {
@@ -220,21 +218,9 @@ async function copyInviteLink(code, btnEl) {
   }
 }
 
-// Affiche le QR Code scannable + l'URL publique (en ligne) ou réseau local (LAN)
-async function loadLanShareInfo() {
+// Affiche le QR Code scannable pointant toujours vers l'adresse en ligne Render
+function loadLanShareInfo() {
   const code = (roomCodeInput.value || 'THALES-01').trim().toUpperCase();
-  const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-  if (isLocal && !cachedLanOrigin) {
-    try {
-      const res = await fetch('/api/network-info');
-      const data = await res.json();
-      if (data.ok && data.lanUrls && data.lanUrls.length > 0) {
-        cachedLanOrigin = new URL(data.lanUrls[0]).origin;
-      }
-    } catch {
-      // ignore
-    }
-  }
   const link = getInviteLink(code);
   if (setupQrImg) setupQrImg.src = getQrUrl(link, 120);
   lanShareBox.innerHTML = `📱 Scannez le QR Code ou ouvrez : <code>${link}</code>`;
