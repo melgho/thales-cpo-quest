@@ -115,10 +115,80 @@ let countdownTimer = null;
 let dealTimers = [];
 let botTimers = [];
 let state = null;
-const motivationCursor = { good: 0, medium: 0, bad: 0, check: 0 };
+const SEEN_QUESTIONS_KEY = 'thales_cpo_seen_q_v1';
 
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
+}
+
+function hashSeed(str) {
+  let h = 2166136261;
+  const s = String(str || '');
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function makeRng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffleWithRng(arr, rng = Math.random) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function loadSeenQuestionIds() {
+  try {
+    const raw = localStorage.getItem(SEEN_QUESTIONS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function markQuestionSeen(id) {
+  if (!id) return;
+  try {
+    const seen = loadSeenQuestionIds();
+    seen.add(id);
+    const allCount = Object.values(PACK_SCENARIOS).reduce((acc, list) => acc + list.length, 0);
+    if (seen.size >= allCount) {
+      localStorage.setItem(SEEN_QUESTIONS_KEY, JSON.stringify([id]));
+    } else {
+      localStorage.setItem(SEEN_QUESTIONS_KEY, JSON.stringify([...seen]));
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function createJokeDecks() {
+  const decks = {};
+  for (const [bucket, list] of Object.entries(JEAN_POTAGE_MOTIVATIONS)) {
+    decks[bucket] = shuffleWithRng(list.map((_, i) => i));
+  }
+  return decks;
+}
+
+function renderChipHtml(amount, { prefix = '', size = 'sm', tone = 'gold', showLabel = true } = {}) {
+  const sign = prefix === '+' && amount > 0 ? '+' : '';
+  const unit = showLabel ? (Math.abs(amount) > 1 ? ' jetons' : ' jeton') : '';
+  return `<span class="chip-pill chip-${tone} chip-${size}"><span class="poker-chip" aria-hidden="true">${sign}${amount}</span>${unit ? `<span class="chip-unit">${unit}</span>` : ''}</span>`;
 }
 
 function pointsForQuality(q) {
@@ -130,8 +200,16 @@ function pointsForQuality(q) {
 function nextMotivation(quality, playerName) {
   const bucket = JEAN_POTAGE_MOTIVATIONS[quality] ? quality : 'medium';
   const list = JEAN_POTAGE_MOTIVATIONS[bucket];
-  const idx = motivationCursor[bucket] % list.length;
-  motivationCursor[bucket] += 1;
+  if (!state.jokeDecks) state.jokeDecks = createJokeDecks();
+  if (!state.jokeDecks[bucket] || state.jokeDecks[bucket].length === 0) {
+    // Si toutes les blagues du bucket ont été utilisées dans une longue partie, on pioche sans remettre la dernière
+    const lastIdx = state.lastJokeIdx?.[bucket];
+    const pool = list.map((_, i) => i).filter((i) => i !== lastIdx);
+    state.jokeDecks[bucket] = shuffleWithRng(pool.length ? pool : list.map((_, i) => i));
+  }
+  const idx = state.jokeDecks[bucket].shift();
+  if (!state.lastJokeIdx) state.lastJokeIdx = {};
+  state.lastJokeIdx[bucket] = idx;
   return {
     text: list[idx].replace('{name}', playerName),
     clipId: `verdict-${bucket}-${idx}`
@@ -326,22 +404,46 @@ btnTableRoom.addEventListener('click', () => {
   setRoomAction(roomAction);
 });
 
-function buildRounds(packId, length) {
+function buildRounds(packId, length, roomSeed = null) {
   const allPackIds = ['risques', 'digital', 'srm', 'innovation', 'histoire'];
-  let pool = [];
+  const rng = roomSeed ? makeRng(hashSeed(`rounds-${roomSeed}-${packId}`)) : Math.random;
+  const seen = roomSeed ? new Set() : loadSeenQuestionIds();
+
+  const pickPrioritizingUnseen = (items) => {
+    const unseen = shuffleWithRng(items.filter((q) => !seen.has(q.id)), rng);
+    const already = shuffleWithRng(items.filter((q) => seen.has(q.id)), rng);
+    return [...unseen, ...already];
+  };
+
+  let orderedPool = [];
   if (packId !== 'full') {
-    pool.push(...(PACK_SCENARIOS[packId] || []));
-    for (const pid of allPackIds) {
-      if (pid !== packId) pool.push(...PACK_SCENARIOS[pid]);
-    }
+    const primary = pickPrioritizingUnseen(PACK_SCENARIOS[packId] || []);
+    const others = pickPrioritizingUnseen(
+      allPackIds.filter((pid) => pid !== packId).flatMap((pid) => PACK_SCENARIOS[pid] || [])
+    );
+    orderedPool = [...primary, ...others];
   } else {
-    for (let i = 0; i < 3; i++) {
-      for (const pid of allPackIds) {
-        if (PACK_SCENARIOS[pid][i]) pool.push(PACK_SCENARIOS[pid][i]);
+    const perPack = allPackIds.map((pid) => pickPrioritizingUnseen(PACK_SCENARIOS[pid] || []));
+    const maxLen = Math.max(...perPack.map((a) => a.length));
+    for (let i = 0; i < maxLen; i++) {
+      const slice = [];
+      for (const arr of perPack) {
+        if (arr[i]) slice.push(arr[i]);
       }
+      orderedPool.push(...shuffleWithRng(slice, rng));
     }
   }
-  return pool.slice(0, length);
+
+  // Mélange aléatoire de l'ordre des 3 cartes pour chaque tour (la bonne carte n'est plus jamais toujours en position 1)
+  return orderedPool.slice(0, length).map((scenario, idx) => {
+    const cardRng = roomSeed
+      ? makeRng(hashSeed(`cards-${roomSeed}-${scenario.id}-${idx}`))
+      : Math.random;
+    return {
+      ...scenario,
+      choices: shuffleWithRng(scenario.choices, cardRng)
+    };
+  });
 }
 
 function clearTimers() {
@@ -425,7 +527,12 @@ async function startGame() {
     }));
   }
 
-  const rounds = buildRounds(effectivePackId, effectiveLength);
+  const rounds = buildRounds(
+    effectivePackId,
+    effectiveLength,
+    selectedTable === 'room' ? roomCode : null
+  );
+  sound.resetHurryDeck();
   const packInfo = PACKS.find((p) => p.id === effectivePackId);
   const baseBudget = effectiveLength === 3 ? 14 : effectiveLength === 6 ? 26 : 38;
   const budget = Math.max(10, baseBudget + effectiveDiff.budgetDelta);
@@ -448,6 +555,8 @@ async function startGame() {
     resilience: 55,
     srm: 50,
     history: [],
+    jokeDecks: createJokeDecks(),
+    lastJokeIdx: {},
     phase: selectedTable === 'room' && roomData && !roomData.started ? 'lobby' : 'dealing',
     timerPaused: false,
     myChoiceIdx: null,
@@ -560,7 +669,7 @@ function renderLeaderboardAndHUD() {
 
   hudTurn.textContent = `${Math.min(state.roundIndex + 1, total)} / ${total}`;
   hudBudget.textContent = `${state.budget} M€`;
-  hudLeader.textContent = `🏆 Leader : ${leader.name} (${leader.points} pts)`;
+  hudLeader.innerHTML = `🏆 Leader : ${leader.name} ${renderChipHtml(leader.points, { size: 'xs', tone: 'gold', showLabel: true })}`;
   deckCount.textContent = `${Math.max(0, total - state.roundIndex)}`;
 
   const sorted = [...state.players].sort((a, b) => b.points - a.points);
@@ -568,7 +677,8 @@ function renderLeaderboardAndHUD() {
     .map((p, i) => {
       const isMe = p.id === state.playerId;
       const medal = i === 0 ? '👑' : i === 1 ? '🥈' : i === 2 ? '🥉' : '•';
-      return `<div class="lb-row ${i === 0 ? 'lb-top' : ''} ${isMe ? 'lb-me' : ''}"><strong>${medal} ${p.name}</strong><span>${p.points} pts</span></div>`;
+      const tone = i === 0 ? 'gold' : isMe ? 'cyan' : 'emerald';
+      return `<div class="lb-row ${i === 0 ? 'lb-top' : ''} ${isMe ? 'lb-me' : ''}"><strong>${medal} ${p.name}</strong>${renderChipHtml(p.points, { size: 'xs', tone, showLabel: true })}</div>`;
     })
     .join('');
 }
@@ -612,7 +722,7 @@ function renderSeatsAndDrops() {
       </div>
       <div class="seat-name">${p.name} ${isLead ? '👑' : ''}</div>
       <div class="seat-meta-row">
-        <span class="seat-pts">${p.points} pts</span>
+        <span class="seat-pts">${renderChipHtml(p.points, { size: 'xs', tone: isLead ? 'gold' : 'emerald', showLabel: false })}</span>
         <span class="timer-pill ${sub ? '' : tv.cls}" data-timer-for="${p.id}">${sub ? (sub.isCheck ? '✋ Check' : '✓ Joué') : `⏱ ${p.timer}s`}</span>
       </div>
       <div class="mini-hand" title="${remaining} cartes en main">
@@ -647,13 +757,15 @@ function renderSeatsAndDrops() {
     if (sub) {
       if (sub.isCheck) {
         nextState = isRevealed ? 'check-revealed' : 'check';
-        html = `<div class="placed-face"><strong>${isMe ? `⭐ ${p.name}` : p.name}</strong>✋ Check (Passé)${isRevealed ? `<br/><span class="placed-pts">+0 pt</span>` : ''}</div>`;
+        html = `<div class="placed-face"><strong>${isMe ? `⭐ ${p.name}` : p.name}</strong>✋ Check (Passé)${isRevealed ? `<br/>${renderChipHtml(0, { prefix: '+', size: 'xs', tone: 'slate', showLabel: true })}` : ''}</div>`;
       } else if (!isMe && !isRevealed) {
         nextState = 'back';
         html = `<div class="placed-back"><span>🂠</span><small>${p.name}</small></div>`;
       } else {
         nextState = isRevealed ? 'face-revealed' : 'face-me';
-        html = `<div class="placed-face"><strong>${isMe ? `⭐ ${p.name}` : p.name}</strong>${sub.choiceTitle}${isRevealed ? `<br/><span class="placed-pts">+${sub.gainedPts ?? 0} pts</span>` : ''}</div>`;
+        const pts = sub.gainedPts ?? 0;
+        const chipTone = pts >= 15 ? 'gold' : pts >= 8 ? 'cyan' : 'amber';
+        html = `<div class="placed-face"><strong>${isMe ? `⭐ ${p.name}` : p.name}</strong>${sub.choiceTitle}${isRevealed ? `<br/>${renderChipHtml(pts, { prefix: '+', size: 'xs', tone: chipTone, showLabel: true })}` : ''}</div>`;
       }
     }
 
@@ -760,6 +872,7 @@ function startRound() {
   }
 
   const r = state.rounds[state.roundIndex];
+  markQuestionSeen(r.id);
   const p = PACKS.find((x) => x.id === r.pack);
 
   state.phase = 'dealing';
@@ -901,6 +1014,7 @@ function startRound() {
 async function playMyCard(idx) {
   if (state.phase !== 'playing' || state.myChoiceIdx !== null) return;
   const r = state.rounds[state.roundIndex];
+  markQuestionSeen(r.id);
   const ch = r.choices[idx];
   const cost = getChoiceCost(ch);
   if (!ch || cost > state.budget) return;
@@ -991,6 +1105,7 @@ function revealRound() {
   countdownTimer = null;
 
   const r = state.rounds[state.roundIndex];
+  markQuestionSeen(r.id);
   const isMyCheck = state.myChoiceIdx === -1;
   const myChoice = isMyCheck ? null : r.choices[state.myChoiceIdx];
   const myCost = myChoice ? getChoiceCost(myChoice) : 0;
@@ -1048,9 +1163,9 @@ function revealRound() {
     : formatWithTooltips(myChoice.debrief);
 
   const deltas = isMyCheck
-    ? [{ label: 'Check', val: 0, s: ' pt' }]
+    ? [{ label: 'Check', val: 0, s: ' jeton' }]
     : [
-        { label: 'Points', val: myPts, s: ' pts' },
+        { label: '🪙 Jetons', val: myPts, s: ' jetons' },
         { label: 'PIMM', val: myChoice.effects.maturity, s: '%' },
         { label: 'IRMM', val: myChoice.effects.resilience, s: '' },
         { label: 'SRM', val: myChoice.effects.srm, s: '' }
@@ -1088,7 +1203,7 @@ function renderFinal() {
 
   masterSpeech.textContent = `Fin de partie ! Leader : ${leader.name} (${leader.points} pts). Consulte tes recommandations !`;
   finalProfileTitle.textContent = title;
-  finalProfileDesc.textContent = `${state.playerName} : ${myPts} pts · PIMM© ${state.maturity} % · IRMM ${state.resilience}/100 · SRM ${state.srm}/100`;
+  finalProfileDesc.textContent = `${state.playerName} : 🪙 ${myPts} jetons · PIMM© ${state.maturity} % · IRMM ${state.resilience}/100 · SRM ${state.srm}/100`;
 
   const goods = state.history.filter((h) => h.quality === 'good');
   const improves = state.history.filter((h) => h.quality !== 'good');

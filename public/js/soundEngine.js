@@ -19,7 +19,7 @@ export class SoundEngine {
     this.ctx = null;
     this.sfxMuted = false;
     this.voiceMuted = false;
-    this.hurryIdx = 0;
+    this.hurryDeck = [];
     this.preferredVoice = null;
     this.currentAudio = null;
     this.speechToken = 0;
@@ -345,12 +345,26 @@ export class SoundEngine {
   }
 
   /**
-   * Relance orale de Jean Potage quand il reste peu de temps
+   * Mélange la pioche des relances pour ne jamais répéter la même phrase dans une partie
+   */
+  resetHurryDeck() {
+    const indices = HURRY_UP_LINES.map((_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    this.hurryDeck = indices;
+  }
+
+  /**
+   * Relance orale de Jean Potage quand il reste peu de temps (sans répétition dans la partie)
    */
   speakHurryUp() {
-    const idx = this.hurryIdx % HURRY_UP_LINES.length;
+    if (!this.hurryDeck || this.hurryDeck.length === 0) {
+      this.resetHurryDeck();
+    }
+    const idx = this.hurryDeck.shift();
     const line = HURRY_UP_LINES[idx];
-    this.hurryIdx += 1;
     this.speak(line, null, `hurry-${idx}`);
     return line;
   }

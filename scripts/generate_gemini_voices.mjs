@@ -201,29 +201,7 @@ async function main() {
 
   const jobs = [];
 
-  // 1. Toutes les 15 questions du jeu (tous les 5 packs)
-  for (const scenarios of Object.values(PACK_SCENARIOS)) {
-    for (const s of scenarios) {
-      jobs.push({
-        id: `q-${s.id}`,
-        text: `${s.title}. ${s.question}`,
-        style:
-          'elderly French fantasy wizard game master, warm, theatrical, slightly raspy and mysterious, engaging storytelling cadence with subtle dramatic emphasis'
-      });
-    }
-  }
-
-  // 2. Les 4 relances "Allez, faites vite !"
-  HURRY_UP_LINES.forEach((line, idx) => {
-    jobs.push({
-      id: `hurry-${idx}`,
-      text: line,
-      style:
-        'elderly French wizard game master, playfully urgent and energetic, mischievous grin in the voice, dramatic tabletop countdown tension'
-    });
-  });
-
-  // 3. Les verdicts ironiques / bienveillants de Jean Potage
+  // 1. PRIORITÉ : les verdicts ironiques / bienveillants de Jean Potage (good, medium, bad, check)
   const verdictStyles = {
     good: 'elderly French wizard game master, genuinely impressed, warm booming praise with theatrical delight',
     medium: 'elderly French wizard game master, knowing wise chuckle, encouraging yet playfully demanding',
@@ -240,6 +218,28 @@ async function main() {
         style: verdictStyles[bucket]
       });
     });
+  }
+
+  // 2. Les 4 relances "Allez, faites vite !"
+  HURRY_UP_LINES.forEach((line, idx) => {
+    jobs.push({
+      id: `hurry-${idx}`,
+      text: line,
+      style:
+        'elderly French wizard game master, playfully urgent and energetic, mischievous grin in the voice, dramatic tabletop countdown tension'
+    });
+  });
+
+  // 3. Toutes les 25 questions du jeu (tous les 5 packs)
+  for (const scenarios of Object.values(PACK_SCENARIOS)) {
+    for (const s of scenarios) {
+      jobs.push({
+        id: `q-${s.id}`,
+        text: `${s.title}. ${s.question}`,
+        style:
+          'elderly French fantasy wizard game master, warm, theatrical, slightly raspy and mysterious, engaging storytelling cadence with subtle dramatic emphasis'
+      });
+    }
   }
 
   let activeModel = process.argv.includes('--lite') ? 'gemini-3.8-flash-lite-tts' : 'gemini-3.8-flash-tts';

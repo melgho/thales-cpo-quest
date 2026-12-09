@@ -435,6 +435,106 @@ export const PACK_SCENARIOS = {
           recommendation: 'Point à revoir (Loi LME & 36 MP) : geler des factures conformes aggrave le risque de rupture et est illégal.'
         }
       ]
+    },
+    {
+      id: 'r4',
+      pack: 'risques',
+      zone: 'cyber',
+      title: 'Ransomware chez un sous-traitant électronique critique',
+      context: 'Un fournisseur clé de cartes électroniques pour radars souverains subit une cyberattaque paralysant ses lignes (directive NIS2 & [[IRMM|IRMM Chap. 7]]).',
+      question: 'Comment réagissez-vous immédiatement pour protéger le programme Thales ?',
+      source: 'IRMM Chap. 7 · Risques Cyber & Supply Chain Souveraine',
+      choices: [
+        {
+          id: 'r4a',
+          title: 'Activer la cellule crise Cyber + Plan de continuité (PCA)',
+          explain: 'Isoler les flux EDI, mobiliser la Cyber Factory Thales et activer un stock tampon qualifié.',
+          cost: 3,
+          tag: 'Résilience',
+          quality: 'good',
+          mood: 'happy',
+          moves: [{ agent: 'risques', target: 'cyber', bubble: 'PCA activé !' }],
+          effects: { maturity: 5, netValue: 0.4, resilience: 14, srm: 7, comex: 8 },
+          debrief: 'Excellente réaction [[IRMM|IRMM]] : confinement cyber, solidarité opérationnelle et continuité de livraison.',
+          recommendation: 'Point fort : maîtrise des risques exogènes cyber et activation rapide d’un Plan de Continuité d’Activité.'
+        },
+        {
+          id: 'r4b',
+          title: 'Attendre le rapport officiel du fournisseur avant d’agir',
+          explain: 'Demander un point écrit sous 10 jours sans prévenir le programme radar.',
+          cost: 0,
+          tag: 'Passif',
+          quality: 'medium',
+          mood: 'neutral',
+          moves: [{ agent: 'risques', target: 'defense', bubble: 'Retard critique' }],
+          effects: { maturity: 0, netValue: -0.2, resilience: -4, srm: -2, comex: -3 },
+          debrief: 'En cyber-crise, attendre 10 jours laisse le risque se propager sur toute la chaîne.',
+          recommendation: 'À améliorer : en risque critique IRMM, l’alerte précoce interne est indispensable dès la première heure.'
+        },
+        {
+          id: 'r4c',
+          title: 'Résilier le contrat sur-le-champ pour faute lourde',
+          explain: 'Rompre immédiatement sans source qualifiée de remplacement et exiger des pénalités maximales.',
+          cost: 0,
+          tag: 'Piège',
+          quality: 'bad',
+          mood: 'alert',
+          moves: [{ agent: 'risques', target: 'suppliers', bubble: 'Rupture totale !' }],
+          effects: { maturity: -5, netValue: -0.5, resilience: -15, srm: -12, comex: -8 },
+          debrief: 'Sanctionner sans plan B bloque définitivement la livraison du radar souverain.',
+          recommendation: 'Point à revoir : ne jamais rompre un fournisseur critique en crise sans alternative qualifiée.'
+        }
+      ]
+    },
+    {
+      id: 'r5',
+      pack: 'risques',
+      zone: 'defense',
+      title: 'Embargo soudain sur les terres rares & gallium',
+      context: 'Un choc géopolitique restreint brutalement l’exportation de gallium indispensable aux capteurs optroniques ([[3C|3C]] Capacité & Conformité).',
+      question: 'Quelle stratégie Achats sécurise la souveraineté à moyen terme ?',
+      source: 'PIMM© · Risques Géopolitiques & Souveraineté Matières',
+      choices: [
+        {
+          id: 'r5a',
+          title: 'Sécuriser un "Dual-Sourcing" européen + éco-conception',
+          explain: 'Allier contrats long terme hors zone à risque, recyclage de composants et co-design R&D.',
+          cost: 4,
+          tag: 'Souverain',
+          quality: 'good',
+          mood: 'happy',
+          moves: [{ agent: 'categories', target: 'defense', bubble: 'Souveraineté OK' }],
+          effects: { maturity: 6, netValue: 0.6, resilience: 15, srm: 6, comex: 9 },
+          debrief: 'Arbitrage digne d’un CPO [[PIMM|PIMM©]] : réduction de dépendance géopolitique et sécurisation durable.',
+          recommendation: 'Point fort : vision stratégique de souveraineté mêlant diversification géographique et R&D.'
+        },
+        {
+          id: 'r5b',
+          title: 'Constituer un stock de sécurité massif sur le marché spot',
+          explain: 'Acheter 18 mois de matière en urgence à prix fort pour gagner du temps.',
+          cost: 6,
+          tag: 'Tampon',
+          quality: 'medium',
+          mood: 'neutral',
+          moves: [{ agent: 'perf', target: 'hub', bubble: 'BFR alourdi' }],
+          effects: { maturity: 1, netValue: -0.3, resilience: 5, srm: 0, comex: 1 },
+          debrief: 'Le stock tampon protège à court terme mais alourdit fortement le BFR sans traiter la cause racine.',
+          recommendation: 'À améliorer : complétez le stock de sécurité par une diversification structurelle de la base fournisseurs.'
+        },
+        {
+          id: 'r5c',
+          title: 'Maintenir le mono-sourcing en espérant une levée rapide',
+          explain: 'Ne rien changer au panel pour préserver le prix historique le plus bas.',
+          cost: 0,
+          tag: 'Aveugle',
+          quality: 'bad',
+          mood: 'alert',
+          moves: [{ agent: 'risques', target: 'defense', bubble: 'Arrêt ligne !' }],
+          effects: { maturity: -5, netValue: -0.6, resilience: -16, srm: -5, comex: -9 },
+          debrief: 'Le déni face à un risque géopolitique avéré conduit droit à l’arrêt de production.',
+          recommendation: 'Point à revoir : en industrie Défense/Aéro, le prix le plus bas ne compense jamais une rupture souveraine.'
+        }
+      ]
     }
   ],
 
@@ -613,6 +713,106 @@ export const PACK_SCENARIOS = {
           effects: { maturity: -4, netValue: -0.2, resilience: -4, srm: -7, comex: -6 },
           debrief: 'Vous tombez dans le profil « Assertive » (achats isolés), ce qui provoque le by-pass interne.',
           recommendation: 'Point à revoir (M5 & M7) : une fonction Achats isolée perd 30 % de potentiel d’économies amont.'
+        }
+      ]
+    },
+    {
+      id: 'd4',
+      pack: 'digital',
+      zone: 'cyber',
+      title: 'Déploiement de l’IA Générative aux Achats (Delphi 2026)',
+      context: 'D’après l’étude [[TDHA|Delphi IA 2026]], 72 % des CPO veulent intégrer l’IA générative dans l’analyse des appels d’offres, mais craignent les fuites de données.',
+      question: 'Comment déployez-vous l’IA générative dans la Direction des Achats Thales ?',
+      source: 'Étude Delphi IA dans les Achats 2026 · Jean Potage',
+      choices: [
+        {
+          id: 'd4a',
+          title: 'Instance souveraine + cas d’usage ciblés + formation acheteurs',
+          explain: 'Déployer une IA interne sécurisée sur l’analyse contrat/RFI avec gouvernance humaine ("Human-in-the-loop").',
+          cost: 3,
+          tag: 'IA Maîtrisée',
+          quality: 'good',
+          mood: 'happy',
+          moves: [{ agent: 'p2p', target: 'cyber', bubble: 'IA souveraine !' }],
+          effects: { maturity: 6, netValue: 0.7, resilience: 8, srm: 4, comex: 8 },
+          debrief: 'Parfait alignement avec Delphi IA 2026 : valeur métier concrète, souveraineté des données et montée en compétence.',
+          recommendation: 'Point fort : déploiement pragmatique et sécurisé de l’IA générative au service de l’acheteur augmenté.'
+        },
+        {
+          id: 'd4b',
+          title: 'Autoriser librement les IA grand public pour gagner du temps',
+          explain: 'Laisser chaque acheteur copier-coller les cahiers des charges sur des outils publics gratuits.',
+          cost: 0,
+          tag: 'Fuite IP',
+          quality: 'bad',
+          mood: 'alert',
+          moves: [{ agent: 'risques', target: 'cyber', bubble: 'FUITE DONNÉES !' }],
+          effects: { maturity: -6, netValue: -0.4, resilience: -14, srm: -4, comex: -10 },
+          debrief: 'Danger critique ! Copier des specs Défense sur une IA publique expose la propriété intellectuelle de Thales.',
+          recommendation: 'Point à revoir : la confidentialité et la souveraineté priment toujours lors de l’usage d’IA générative.'
+        },
+        {
+          id: 'd4c',
+          title: 'Interdire totalement toute IA pendant 3 ans par précaution',
+          explain: 'Geler toute expérimentation en attendant que le marché se stabilise.',
+          cost: 0,
+          tag: 'Immobilisme',
+          quality: 'medium',
+          mood: 'neutral',
+          moves: [{ agent: 'p2p', target: 'hub', bubble: 'Retard digital' }],
+          effects: { maturity: -1, netValue: -0.1, resilience: 1, srm: 0, comex: -2 },
+          debrief: 'Zéro risque cyber immédiat, mais la Direction des Achats prend un retard de productivité évitable.',
+          recommendation: 'À améliorer : encadrez l’IA via un bac à sable souverain plutôt que de la bloquer totalement.'
+        }
+      ]
+    },
+    {
+      id: 'd5',
+      pack: 'digital',
+      zone: 'hub',
+      title: 'Demande de hausse tarifaire de +14 % (Inflation & TCO)',
+      context: 'Un fournisseur stratégique de rang 1 réclame +14 % de hausse immédiate en invoquant l’énergie et les composants ([[3Delta|3Δ]] & TCO).',
+      question: 'Quelle approche de négociation crée le plus de valeur nette ?',
+      source: 'Perf Achats 3C/3Δ · Décomposition de coûts & TCO',
+      choices: [
+        {
+          id: 'd5a',
+          title: 'Ouvrir les coûts ("Open Book") + formule d’indexation symétrique',
+          explain: 'Décomposer la structure de coûts réelle, indexer la seule part matière et négocier des gains de productivité.',
+          cost: 2,
+          tag: 'TCO Expert',
+          quality: 'good',
+          mood: 'happy',
+          moves: [{ agent: 'perf', target: 'suppliers', bubble: 'Open Book OK' }],
+          effects: { maturity: 5, netValue: 0.9, resilience: 6, srm: 7, comex: 8 },
+          debrief: 'Méthode exemplaire : la décomposition de coûts et l’indexation symétrique protègent la marge dans les deux sens.',
+          recommendation: 'Point fort : maîtrise de la négociation analytique ("Should-Cost" / "Open Book") et du TCO.'
+        },
+        {
+          id: 'd5b',
+          title: 'Couper la poire en deux à +7 % sans analyse détaillée',
+          explain: 'Accepter une hausse forfaitaire moyenne pour clore la discussion rapidement.',
+          cost: 0,
+          tag: 'Compromis',
+          quality: 'medium',
+          mood: 'neutral',
+          moves: [{ agent: 'perf', target: 'hub', bubble: 'Marge érodée' }],
+          effects: { maturity: 1, netValue: 0.1, resilience: 1, srm: 2, comex: 0 },
+          debrief: 'Un compromis sans modèle de coût laisse sur la table des leviers d’optimisation durables.',
+          recommendation: 'À améliorer : appuyez vos négociations inflation sur un "Should-Cost" chiffré plutôt qu’un partage forfaitaire.'
+        },
+        {
+          id: 'd5c',
+          title: 'Refuser tout dialogue et imposer -3 % par ultimatum',
+          explain: 'Appliquer du "Cost Killing" pur en menaçant de déréférencement immédiat.',
+          cost: 0,
+          tag: 'Cost Killing',
+          quality: 'bad',
+          mood: 'alert',
+          moves: [{ agent: 'categories', target: 'suppliers', bubble: 'Conflit ouvert !' }],
+          effects: { maturity: -4, netValue: -0.3, resilience: -10, srm: -13, comex: -6 },
+          debrief: 'L’ultimatum aveugle dégrade la qualité, provoque des retards cachés et détruit la relation [[PRIME|PRIME©]].',
+          recommendation: 'Point à revoir (36 MP) : le "Cost Killing" brutal se paie toujours plus cher en non-qualité et retards.'
         }
       ]
     }
@@ -794,6 +994,106 @@ export const PACK_SCENARIOS = {
           recommendation: 'Point à revoir (Couche 6 PRIME & Chap. 7) : le risque RSE est un risque exogène majeur pour la réputation.'
         }
       ]
+    },
+    {
+      id: 's4',
+      pack: 'srm',
+      zone: 'suppliers',
+      title: 'Dépendance économique d’une PME stratégique (45 % de CA)',
+      context: 'Une PME française d’usinage de précision réalise 45 % de son chiffre d’affaires avec Thales et alerte sur sa trésorerie (Charte [[RFAR|RFAR]]).',
+      question: 'Comment sécurisez-vous la relation dans le respect des achats responsables ?',
+      source: 'Label RFAR · Médiation des Entreprises & 36 Mauvaises Pratiques',
+      choices: [
+        {
+          id: 's4a',
+          title: 'Visibilité pluriannuelle + accompagnement diversification + paiement strict',
+          explain: 'Garantir les délais LME, donner un plan de charge à 24 mois et aider la PME à se diversifier.',
+          cost: 2,
+          tag: 'RFAR Exemplaire',
+          quality: 'good',
+          mood: 'happy',
+          moves: [{ agent: 'esg', target: 'suppliers', bubble: 'PME sécurisée !' }],
+          effects: { maturity: 5, netValue: 0.4, resilience: 11, srm: 13, comex: 7 },
+          debrief: 'Parfait respect de la charte [[RFAR|RFAR]] : vous protégez un savoir-faire critique tout en réduisant le risque de dépendance.',
+          recommendation: 'Point fort : gestion exemplaire de la dépendance économique PME selon le référentiel RFAR.'
+        },
+        {
+          id: 's4b',
+          title: 'Maintenir les volumes actuels sans rien formaliser',
+          explain: 'Continuer les commandes au fil de l’eau sans aborder le sujet de la dépendance.',
+          cost: 0,
+          tag: 'Statu quo',
+          quality: 'medium',
+          mood: 'neutral',
+          moves: [{ agent: 'categories', target: 'suppliers', bubble: 'Risque latent' }],
+          effects: { maturity: 0, netValue: 0.0, resilience: -2, srm: 1, comex: 0 },
+          debrief: 'Le statu quo laisse peser un risque juridique de rupture brutale et fragilise la PME.',
+          recommendation: 'À améliorer : formalisez un plan de charge et un suivi de dépendance dès 25–30 % de CA.'
+        },
+        {
+          id: 's4c',
+          title: 'Profiter de sa dépendance pour imposer -12 % de remise',
+          explain: 'Utiliser le poids de Thales comme levier pour comprimer la marge de la PME.',
+          cost: 0,
+          tag: 'Abus',
+          quality: 'bad',
+          mood: 'alert',
+          moves: [{ agent: 'esg', target: 'suppliers', bubble: 'Abus RFAR !' }],
+          effects: { maturity: -5, netValue: -0.3, resilience: -12, srm: -15, comex: -9 },
+          debrief: 'Violation directe des [[36MP|36 mauvaises pratiques]] : risque de faillite fournisseur et sanction réputationnelle.',
+          recommendation: 'Point à revoir (RFAR & 36 MP) : abuser d’une dépendance économique détruit la filière industrielle.'
+        }
+      ]
+    },
+    {
+      id: 's5',
+      pack: 'srm',
+      zone: 'aero',
+      title: 'Décarbonation Scope 3 sur un contrat aéronautique de 10 ans',
+      context: 'Les achats représentent plus de 75 % de l’empreinte carbone Scope 3 du programme. Le client exige une trajectoire Net Zero vérifiable ([[PRIME|PRIME©]]).',
+      question: 'Quel levier Achats enclenche une vraie baisse des émissions ?',
+      source: 'SRM PRIME© Couche 6 · Achats Responsables & Scope 3',
+      choices: [
+        {
+          id: 's5a',
+          title: 'Co-construire une feuille de route carbone + bonus/malus contrat',
+          explain: 'Intégrer des jalons Scope 3 mesurés (ACV), matériaux bas-carbone et partage des gains sur 10 ans.',
+          cost: 3,
+          tag: 'Scope 3 Actif',
+          quality: 'good',
+          mood: 'happy',
+          moves: [{ agent: 'esg', target: 'aero', bubble: 'Scope 3 -30 %' }],
+          effects: { maturity: 6, netValue: 0.6, resilience: 8, srm: 12, comex: 9 },
+          debrief: 'Approche [[PRIME|PRIME©]] mature : le carbone devient un critère d’ingénierie et de performance partagée.',
+          recommendation: 'Point fort : intégration opérationnelle et contractuelle de la décarbonation Scope 3.'
+        },
+        {
+          id: 's5b',
+          title: 'Demander une charte RSE signée sans indicateur chiffré',
+          explain: 'Ajouter une annexe déclarative au contrat sans audit ni mesure annuelle.',
+          cost: 0,
+          tag: 'Déclaratif',
+          quality: 'medium',
+          mood: 'neutral',
+          moves: [{ agent: 'esg', target: 'hub', bubble: 'Peu mesurable' }],
+          effects: { maturity: 1, netValue: 0.0, resilience: 1, srm: 2, comex: -1 },
+          debrief: 'Une charte sans KPI ni suivi produit rarement une baisse mesurable du Scope 3.',
+          recommendation: 'À améliorer : transformez les engagements RSE en jalons chiffrés et suivis en revue SRM.'
+        },
+        {
+          id: 's5c',
+          title: 'Acheter des crédits compensation carbone à bas prix en fin d’année',
+          explain: 'Ne rien changer à la supply chain et compenser uniquement sur papier.',
+          cost: 2,
+          tag: 'Greenwashing',
+          quality: 'bad',
+          mood: 'alert',
+          moves: [{ agent: 'esg', target: 'aero', bubble: 'Risque CSRD !' }],
+          effects: { maturity: -4, netValue: -0.2, resilience: -4, srm: -10, comex: -8 },
+          debrief: 'La compensation sans réduction réelle expose Thales aux critiques de greenwashing et aux écarts CSRD.',
+          recommendation: 'Point à revoir : priorité absolue à la réduction réelle des émissions amont avant toute compensation.'
+        }
+      ]
     }
   ],
 
@@ -972,6 +1272,106 @@ export const PACK_SCENARIOS = {
           recommendation: 'À améliorer : en SRM Δ1, encadrez le risque par des Gates TRL/SRL au lieu de renoncer à innover.'
         }
       ]
+    },
+    {
+      id: 'i4',
+      pack: 'innovation',
+      zone: 'startups',
+      title: 'Blocage Propriété Intellectuelle (PI) avec une startup IA',
+      context: 'Une startup deeptech refuse de céder 100 % de sa PI de fond ("Background IP") pour un pilote de maintenance prédictive (Cours [[M1M13|Co-Innovation M8]]).',
+      question: 'Comment débloquez-vous le contrat sans perdre l’exclusivité stratégique ?',
+      source: 'Modules M1–M13 Co-Innovation SRM · Gouvernance PI',
+      choices: [
+        {
+          id: 'i4a',
+          title: 'Distinguer Background IP (startup) et Foreground IP (licence sectorielle)',
+          explain: 'Laisser la technologie socle à la startup et sécuriser une exclusivité d’usage Défense/Aéro pour Thales.',
+          cost: 2,
+          tag: 'Win-Win PI',
+          quality: 'good',
+          mood: 'happy',
+          moves: [{ agent: 'innovation', target: 'startups', bubble: 'Accord PI signé !' }],
+          effects: { maturity: 6, netValue: 0.8, resilience: 7, srm: 12, comex: 8 },
+          debrief: 'Coup de maître en co-innovation : vous protégez l’avantage concurrentiel Thales tout en laissant la startup grandir.',
+          recommendation: 'Point fort : maîtrise fine du partage Background IP / Foreground IP en co-développement.'
+        },
+        {
+          id: 'i4b',
+          title: 'Reporter le pilote de 6 mois le temps de renégocier chaque clause',
+          explain: 'Envoyer le dossier dans un cycle juridique standard sans arbitrage business.',
+          cost: 0,
+          tag: 'Lenteur',
+          quality: 'medium',
+          mood: 'neutral',
+          moves: [{ agent: 'innovation', target: 'hub', bubble: 'Startup essoufflée' }],
+          effects: { maturity: 0, netValue: -0.1, resilience: -1, srm: -3, comex: -2 },
+          debrief: 'Six mois de délai juridique peuvent tuer la trésorerie d’une startup ou la pousser vers un concurrent.',
+          recommendation: 'À améliorer : utilisez des contrats cadres agiles dédiés aux POC/pilotes avec arbitrage rapide.'
+        },
+        {
+          id: 'i4c',
+          title: 'Exiger la cession intégrale de toute la PI ou arrêter',
+          explain: 'Appliquer la clause standard des grands équipementiers sans aucune souplesse.',
+          cost: 0,
+          tag: 'Tue-l’innov',
+          quality: 'bad',
+          mood: 'alert',
+          moves: [{ agent: 'innovation', target: 'startups', bubble: 'Startup partie !' }],
+          effects: { maturity: -4, netValue: -0.4, resilience: -5, srm: -12, comex: -6 },
+          debrief: 'Exiger la Background IP d’une startup revient à lui demander son actif vital : elle signe chez le concurrent.',
+          recommendation: 'Point à revoir (M8 Co-Innovation) : adaptez les clauses PI à la maturité et au modèle économique des startups.'
+        }
+      ]
+    },
+    {
+      id: 'i5',
+      pack: 'innovation',
+      zone: 'startups',
+      title: 'Franchir la « Vallée de la Mort » industrielle (TRL 5 → TRL 8)',
+      context: 'Un prototype de capteur quantique issu d’une deeptech est brillant en labo ([[SRL|TRL 5]]), mais échoue à passer en série industrielle (SRL 3).',
+      question: 'Quel rôle jouent les Achats pour réussir le passage à l’échelle ?',
+      source: 'Modules M1–M13 Co-Innovation · Passage TRL/SRL',
+      choices: [
+        {
+          id: 'i5a',
+          title: 'Monter un consortium tripartite (Thales + Startup + ETI industrielle)',
+          explain: 'Associer un partenaire industriel qualifié (SRL 8) pour fabriquer la série pendant que la startup innove.',
+          cost: 4,
+          tag: 'Scale-Up',
+          quality: 'good',
+          mood: 'happy',
+          moves: [{ agent: 'innovation', target: 'aero', bubble: 'TRL 8 atteint !' }],
+          effects: { maturity: 6, netValue: 0.9, resilience: 11, srm: 10, comex: 9 },
+          debrief: 'Architecture d’écosystème remarquable : vous combinez agilité startup et robustesse industrielle ETI.',
+          recommendation: 'Point fort : capacité à orchestrer des alliances industrielles pour franchir la vallée de la mort TRL/SRL.'
+        },
+        {
+          id: 'i5b',
+          title: 'Financer un second POC de 12 mois sans partenaire industriel',
+          explain: 'Prolonger la phase laboratoire en espérant que la startup s’industrialise seule.',
+          cost: 3,
+          tag: 'POC infini',
+          quality: 'medium',
+          mood: 'neutral',
+          moves: [{ agent: 'innovation', target: 'startups', bubble: 'Syndrome du POC' }],
+          effects: { maturity: 1, netValue: -0.2, resilience: 0, srm: 2, comex: -1 },
+          debrief: 'Attention au « syndrome du POC éternel » : sans soutien industriel, le SRL reste bloqué.',
+          recommendation: 'À améliorer : préparez l’industrialisation (SRL) dès le passage TRL 5.'
+        },
+        {
+          id: 'i5c',
+          title: 'Confier directement 100 % de la série à la startup avec pénalités',
+          explain: 'Signer un contrat série classique avec des pénalités de retard dissuasives.',
+          cost: 1,
+          tag: 'Crash SRL',
+          quality: 'bad',
+          mood: 'alert',
+          moves: [{ agent: 'risques', target: 'startups', bubble: 'Défaut série !' }],
+          effects: { maturity: -5, netValue: -0.5, resilience: -13, srm: -10, comex: -8 },
+          debrief: 'Une startup SRL 3 ne peut absorber une cadence série Défense : échec garanti pour tout le programme.',
+          recommendation: 'Point à revoir (TRL/SRL) : vérifiez toujours la maturité industrielle (SRL) avant tout engagement série.'
+        }
+      ]
     }
   ],
 
@@ -1126,6 +1526,106 @@ export const PACK_SCENARIOS = {
           effects: { maturity: -5, netValue: -0.4, resilience: -5, srm: -4, comex: -6 },
           debrief: 'Mythe classique ! Comme le rappelle Jean Potage : « Digitaliser les achats n’améliore pas de facto la maturité achats. »',
           recommendation: 'Point à revoir (M5 & M6) : la maturité se construit sur ~2 ans par palier en alignant Pratiques, Moyens et Hommes.'
+        }
+      ]
+    },
+    {
+      id: 'h4',
+      pack: 'histoire',
+      zone: 'hub',
+      title: '1983 : La révolution de la Matrice de Kraljic',
+      context: 'En 1983, Peter Kraljic publie dans la Harvard Business Review l’article fondateur « Purchasing Must Become Supply Management ».',
+      question: 'Quel principe clé de la matrice de Kraljic a fait entrer les Achats au COMEX ?',
+      source: 'Histoire des Achats · Peter Kraljic (HBR, 1983) & PIMM©',
+      choices: [
+        {
+          id: 'h4a',
+          title: 'Segmenter les achats selon Impact Financier × Risque Marché',
+          explain: 'Adapter la stratégie par catégorie : partenariat sur les stratégiques, mise en concurrence sur les leviers.',
+          cost: 0,
+          tag: 'Fondateur',
+          quality: 'good',
+          mood: 'happy',
+          moves: [{ agent: 'categories', target: 'hub', bubble: 'Kraljic 1983 !' }],
+          effects: { maturity: 6, netValue: 0.6, resilience: 9, srm: 8, comex: 8 },
+          debrief: 'Exact ! Kraljic (1983) a mis fin à l’approche unique pour instaurer le pilotage différencié par catégorie.',
+          recommendation: 'Point fort : excellente culture historique de la segmentation stratégique de Kraljic.'
+        },
+        {
+          id: 'h4b',
+          title: 'Tout mettre systématiquement en enchère inversée annuelle',
+          explain: 'Appliquer la même pression prix aux composants critiques comme aux fournitures de bureau.',
+          cost: 0,
+          tag: 'Contresens',
+          quality: 'bad',
+          mood: 'alert',
+          moves: [{ agent: 'categories', target: 'suppliers', bubble: 'Erreur Kraljic !' }],
+          effects: { maturity: -5, netValue: -0.3, resilience: -10, srm: -11, comex: -6 },
+          debrief: 'C’est l’exact opposé de Kraljic ! Les achats stratégiques exigent du partenariat, pas des enchères aveugles.',
+          recommendation: 'Point à revoir (Kraljic 1983) : réservez la pression prix pure aux catégories Leviers, jamais aux Stratégiques.'
+        },
+        {
+          id: 'h4c',
+          title: 'Classer les fournisseurs uniquement par ordre alphabétique de dépense',
+          explain: 'Suivre le Pareto 80/20 des dépenses sans regarder la criticité ni la rareté marché.',
+          cost: 0,
+          tag: 'Incomplet',
+          quality: 'medium',
+          mood: 'neutral',
+          moves: [{ agent: 'perf', target: 'hub', bubble: 'Risque oublié' }],
+          effects: { maturity: 1, netValue: 0.1, resilience: -2, srm: 0, comex: 0 },
+          debrief: 'Le Pareto seul oublie les articles « Goulets d’étranglement » : faible montant, mais capables d’arrêter une usine.',
+          recommendation: 'À améliorer : croisez toujours le poids financier avec la complexité / risque du marché fournisseur.'
+        }
+      ]
+    },
+    {
+      id: 'h5',
+      pack: 'histoire',
+      zone: 'aero',
+      title: '1970 → 2024 : Du « Just-in-Time » au « Just-in-Case »',
+      context: 'Après 40 ans de modèle « zéro stock » hérité du Toyotisme, les crises 2020–2024 (COVID, semi-conducteurs, fret) ont rebattu les cartes mondiales.',
+      question: 'Quelle leçon historique majeure en ont tiré les CPO de l’industrie ?',
+      source: 'Histoire Supply Chain · Du Toyotisme à la Résilience Souveraine',
+      choices: [
+        {
+          id: 'h5a',
+          title: 'Arbitrer efficience et résilience : stocks tampons, "Nearshoring" & visibilité Rang 2',
+          explain: 'Remplacer l’optimisation court terme pure par une supply chain cartographiée et souveraine.',
+          cost: 2,
+          tag: 'Résilient',
+          quality: 'good',
+          mood: 'happy',
+          moves: [{ agent: 'risques', target: 'aero', bubble: 'Just-in-Case !' }],
+          effects: { maturity: 6, netValue: 0.5, resilience: 14, srm: 7, comex: 9 },
+          debrief: 'Exact ! L’histoire récente prouve qu’une supply chain ultra-tendue sans visibilité Rang 2 casse au premier choc.',
+          recommendation: 'Point fort : vision moderne de l’équilibre entre compétitivité et résilience industrielle.'
+        },
+        {
+          id: 'h5b',
+          title: 'Revenir au 100 % « zéro stock » dès que les prix du fret baissent',
+          explain: 'Effacer les enseignements des pénuries pour gratter 1 % de BFR à court terme.',
+          cost: 0,
+          tag: 'Amnésie',
+          quality: 'bad',
+          mood: 'alert',
+          moves: [{ agent: 'risques', target: 'suppliers', bubble: 'Fragilité ++' }],
+          effects: { maturity: -5, netValue: -0.3, resilience: -14, srm: -5, comex: -7 },
+          debrief: 'Oublier la leçon des pénuries réexpose immédiatement les programmes critiques au prochain choc mondial.',
+          recommendation: 'Point à revoir : ne sacrifiez jamais la résilience critique sur l’autel du zéro stock intégral.'
+        },
+        {
+          id: 'h5c',
+          title: 'Doubler tous les stocks partout, même sur les achats banals',
+          explain: 'Sur-stocker uniformément sans distinguer les pièces critiques des consommables.',
+          cost: 5,
+          tag: 'Surcoût',
+          quality: 'medium',
+          mood: 'neutral',
+          moves: [{ agent: 'perf', target: 'hub', bubble: 'Cash bloqué' }],
+          effects: { maturity: 0, netValue: -0.4, resilience: 4, srm: 0, comex: -2 },
+          debrief: 'Le « Just-in-Case » intelligent est sélectif : on sécurise les goulets critiques, pas les ramettes de papier.',
+          recommendation: 'À améliorer : ciblez vos stocks de sécurité uniquement sur les composants critiques et goulets.'
         }
       ]
     }
